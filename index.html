@@ -1,0 +1,3717 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+<title>DocuReady — সরকারি চাকরি ও পরীক্ষার ফটো, সিগনেচার ও PDF টুল</title>
+<style>
+  :root {
+    --bg: #F6F7F4;
+    --surface: #FFFFFF;
+    --surface-soft: #F0F5F3;
+    --surface-indigo: #F2F3FD;
+    --surface-amber: #FFF8EB;
+    --ink: #182527;
+    --ink-muted: #526366;
+    --border: #DEE6E3;
+    --primary: #0F766E;
+    --primary-hover: #0B5F58;
+    --primary-soft: #E0F2EF;
+    --indigo: #4F46E5;
+    --indigo-soft: #E8E7FD;
+    --amber: #D97706;
+    --amber-soft: #FEF3C7;
+    --rose: #E11D48;
+    --rose-soft: #FFE4E6;
+    --ok: #059669;
+    --ok-soft: #D1FAE5;
+    --shadow-sm: 0 2px 8px rgba(15, 45, 42, 0.05);
+    --shadow-md: 0 8px 28px rgba(15, 45, 42, 0.08);
+    --shadow-lg: 0 20px 50px rgba(15, 45, 42, 0.14);
+    --radius: 18px;
+    --radius-sm: 12px;
+    --font: "Inter", "Hind Siliguri", "Noto Sans Bengali", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  img, canvas {
+    max-width: 100%;
+  }
+
+  /* ===== WELCOME SPLASH SCREEN ===== */
+  #splash-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background:
+      radial-gradient(circle at 12% 18%, rgba(15, 118, 110, 0.12), transparent 42%),
+      radial-gradient(circle at 88% 82%, rgba(79, 70, 229, 0.10), transparent 44%),
+      radial-gradient(circle at 75% 15%, rgba(217, 119, 6, 0.10), transparent 36%),
+      #F7F9F7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    overflow-y: auto;
+    transition: opacity 0.4s ease, visibility 0.4s ease;
+  }
+  #splash-overlay.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .splash-card {
+    width: 100%;
+    max-width: 780px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 26px;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+  }
+  @media (max-width: 740px) {
+    .splash-card {
+      grid-template-columns: 1fr;
+      max-width: 480px;
+    }
+    .splash-visual {
+      order: -1;
+      padding: 18px 18px 0 !important;
+    }
+    .splash-visual img,
+    .splash-visual video {
+      max-height: 185px;
+      object-fit: cover;
+    }
+    .splash-body {
+      padding: 20px 20px 24px !important;
+    }
+  }
+  .splash-body {
+    padding: 34px 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+  }
+  .splash-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .splash-brand img {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+    object-fit: cover;
+  }
+  .splash-title {
+    font-size: 1.65rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    line-height: 1.15;
+  }
+  .splash-title span {
+    color: var(--primary);
+  }
+  .splash-sub {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--indigo);
+    letter-spacing: 0.02em;
+  }
+  .splash-desc {
+    font-size: 0.95rem;
+    color: var(--ink-muted);
+    line-height: 1.6;
+  }
+  .splash-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .splash-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--surface-soft);
+    color: var(--primary);
+    border: 1px solid #CCE6E0;
+  }
+  .splash-pill.indigo {
+    background: var(--indigo-soft);
+    color: var(--indigo);
+    border-color: #D5D2FB;
+  }
+  .splash-pill.amber {
+    background: var(--amber-soft);
+    color: #B45309;
+    border-color: #FDE68A;
+  }
+  .splash-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .btn-splash-primary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 14px 18px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #0F766E, #0D9488);
+    color: #FFFFFF;
+    font-size: 0.98rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(15, 118, 110, 0.28);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn-splash-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px rgba(15, 118, 110, 0.34);
+  }
+  .btn-splash-secondary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 11px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    background: #FFFFFF;
+    color: var(--ink);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .btn-splash-secondary:hover {
+    background: var(--surface-soft);
+    border-color: #B9CCC7;
+  }
+  .splash-visual {
+    background: linear-gradient(145deg, #EDF6F4 0%, #EEF0FC 55%, #FFF8EC 100%);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+  .splash-visual img,
+  .splash-visual video {
+    width: 100%;
+    border-radius: 18px;
+    box-shadow: var(--shadow-md);
+    border: 3px solid #FFFFFF;
+    display: block;
+    background: #FFFFFF;
+    object-fit: cover;
+  }
+  .video-card-wrap {
+    position: relative;
+    width: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 2px solid #FFFFFF;
+    box-shadow: var(--shadow-sm);
+    background: #EEF6F4;
+  }
+  .video-card-wrap video {
+    width: 100%;
+    display: block;
+    max-height: 185px;
+    object-fit: cover;
+  }
+  .vid-mute-btn {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    border: none;
+    background: rgba(24, 37, 39, 0.72);
+    color: #FFFFFF;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.85rem;
+    backdrop-filter: blur(4px);
+  }
+  .vid-mute-btn:hover { background: rgba(15, 118, 110, 0.9); }
+  .splash-privacy-note {
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    text-align: center;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    justify-content: center;
+  }
+
+  /* ===== HEADER ===== */
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand-lockup {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand-lockup img {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    object-fit: cover;
+    box-shadow: var(--shadow-sm);
+    flex-shrink: 0;
+  }
+  .brand-name {
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+  .brand-name span {
+    color: var(--primary);
+  }
+  .brand-tag {
+    font-size: 0.7rem;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #FFFFFF;
+    color: var(--ink);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .icon-btn:hover {
+    background: var(--surface-soft);
+    border-color: #B4CAC4;
+  }
+  .icon-btn.audio-btn {
+    background: var(--primary-soft);
+    border-color: #A7DDD4;
+    color: var(--primary);
+  }
+  .icon-btn.audio-btn.playing {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #FFFFFF;
+  }
+  @media (max-width: 560px) {
+    .brand-tag { display: none; }
+    .btn-label-hide-sm { display: none; }
+    .icon-btn { padding: 8px 10px; }
+  }
+
+  /* Soundwave equalizer animation */
+  .wave-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 13px;
+  }
+  .wave-bars i {
+    display: block;
+    width: 2.5px;
+    height: 5px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+  .audio-btn.playing .wave-bars i:nth-child(1) { animation: eq 0.7s ease-in-out infinite 0s; }
+  .audio-btn.playing .wave-bars i:nth-child(2) { animation: eq 0.7s ease-in-out infinite 0.18s; }
+  .audio-btn.playing .wave-bars i:nth-child(3) { animation: eq 0.7s ease-in-out infinite 0.36s; }
+  @keyframes eq {
+    0%, 100% { height: 4px; }
+    50% { height: 13px; }
+  }
+
+  /* ===== AUDIO GUIDE BAR ===== */
+  #audio-bar {
+    max-width: 1160px;
+    margin: 12px auto 0;
+    padding: 0 16px;
+    display: none;
+  }
+  #audio-bar.open {
+    display: block;
+  }
+  .audio-bar-inner {
+    background: linear-gradient(135deg, #0F766E 0%, #115E59 100%);
+    color: #FFFFFF;
+    border-radius: 16px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: var(--shadow-md);
+    flex-wrap: wrap;
+  }
+  .audio-ctrl-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: none;
+    background: #FFFFFF;
+    color: var(--primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+  }
+  .audio-meta {
+    flex: 1;
+    min-width: 180px;
+  }
+  .audio-meta-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .audio-time {
+    font-size: 0.74rem;
+    opacity: 0.88;
+    font-variant-numeric: tabular-nums;
+  }
+  .audio-seek {
+    width: 100%;
+    accent-color: #FCD34D;
+    cursor: pointer;
+    height: 5px;
+  }
+  .audio-close {
+    background: rgba(255, 255, 255, 0.16);
+    border: none;
+    color: #FFFFFF;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  /* ===== MAIN CONTAINER ===== */
+  .container {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 18px 16px 96px;
+  }
+
+  /* ===== HERO STRIP ===== */
+  .hero-strip {
+    background: linear-gradient(135deg, #FFFFFF 0%, #EEF7F5 60%, #F2F3FE 100%);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 20px 24px;
+    box-shadow: var(--shadow-sm);
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 18px;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 780px) {
+    .hero-strip {
+      grid-template-columns: 1fr;
+      padding: 16px;
+    }
+    .hero-strip-art {
+      display: none;
+    }
+  }
+  .hero-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--ok-soft);
+    color: var(--ok);
+    margin-bottom: 10px;
+  }
+  .hero-strip h1 {
+    font-size: clamp(1.28rem, 2.4vw, 1.75rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.28;
+    margin-bottom: 8px;
+    color: var(--ink);
+  }
+  .hero-strip p {
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+    max-width: 62ch;
+  }
+  .hero-strip-art img {
+    width: 100%;
+    max-height: 155px;
+    object-fit: cover;
+    border-radius: 16px;
+    border: 2px solid #FFFFFF;
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* ===== TOOL TABS ===== */
+  .tool-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 680px) {
+    .tool-tabs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+  }
+  .tool-tab {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.16s ease;
+  }
+  .tool-tab:hover {
+    border-color: #B4CAC4;
+    transform: translateY(-1px);
+  }
+  .tool-tab .tab-ico {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .tab-ico.teal { background: var(--primary-soft); color: var(--primary); }
+  .tab-ico.indigo { background: var(--indigo-soft); color: var(--indigo); }
+  .tab-ico.amber { background: var(--amber-soft); color: var(--amber); }
+  .tab-ico.rose { background: var(--rose-soft); color: var(--rose); }
+  .tool-tab-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+  .tool-tab-sub {
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+  .tool-tab.active[data-tab="photo"] {
+    border-color: var(--primary);
+    background: #F1FAF8;
+    box-shadow: 0 6px 18px rgba(15, 118, 110, 0.12);
+  }
+  .tool-tab.active[data-tab="signature"] {
+    border-color: var(--indigo);
+    background: #F4F3FE;
+    box-shadow: 0 6px 18px rgba(79, 70, 229, 0.12);
+  }
+  .tool-tab.active[data-tab="stamp"] {
+    border-color: var(--amber);
+    background: #FFF9ED;
+    box-shadow: 0 6px 18px rgba(217, 119, 6, 0.12);
+  }
+  .tool-tab.active[data-tab="pdf"] {
+    border-color: var(--rose);
+    background: #FFF2F4;
+    box-shadow: 0 6px 18px rgba(225, 29, 72, 0.11);
+  }
+
+  /* ===== PANEL LAYOUT ===== */
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeIn 0.22s ease; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 880px) {
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+    min-width: 0;
+  }
+  .card-title {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .card-title-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--surface-soft);
+    color: var(--primary);
+    white-space: nowrap;
+  }
+  .badge.ok { background: var(--ok-soft); color: var(--ok); }
+  .badge.warn { background: var(--amber-soft); color: #B45309; }
+  .badge.indigo { background: var(--indigo-soft); color: var(--indigo); }
+  .badge.rose { background: var(--rose-soft); color: var(--rose); }
+
+  /* ===== DROPZONE ===== */
+  .dropzone {
+    border: 2px dashed #B9CEC8;
+    border-radius: 16px;
+    background: #F9FCFB;
+    padding: 22px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    position: relative;
+  }
+  .dropzone:hover, .dropzone.dragover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+  .dropzone.indigo:hover, .dropzone.indigo.dragover {
+    border-color: var(--indigo);
+    background: var(--indigo-soft);
+  }
+  .dropzone.rose:hover, .dropzone.rose.dragover {
+    border-color: var(--rose);
+    background: var(--rose-soft);
+  }
+  .dropzone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+  .dz-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    color: var(--primary);
+    box-shadow: var(--shadow-sm);
+  }
+  .dz-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .dz-sub {
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    margin-top: 3px;
+  }
+
+  /* ===== PRESET CHIPS ===== */
+  .preset-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 14px;
+  }
+  .preset-chip {
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border);
+    background: #FFFFFF;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .preset-chip:hover {
+    border-color: #9BBDB5;
+    color: var(--ink);
+  }
+  .preset-chip.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #FFFFFF;
+  }
+  .preset-chip.indigo.active {
+    background: var(--indigo);
+    border-color: var(--indigo);
+    color: #FFFFFF;
+  }
+  .preset-chip.rose.active {
+    background: var(--rose);
+    border-color: var(--rose);
+    color: #FFFFFF;
+  }
+
+  /* ===== FORMS & CONTROLS ===== */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .form-grid.three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  @media (max-width: 480px) {
+    .form-grid.three {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .field label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+  }
+  .field input[type="number"],
+  .field input[type="text"],
+  .field input[type="date"],
+  .field select {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: #FFFFFF;
+    font-size: 0.88rem;
+    font-weight: 600;
+    outline: none;
+    transition: border-color 0.14s ease;
+  }
+  .field input:focus, .field select:focus {
+    border-color: var(--primary);
+  }
+  .field input[type="range"] {
+    width: 100%;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+  .field.indigo input[type="range"] { accent-color: var(--indigo); }
+  .field.amber input[type="range"] { accent-color: var(--amber); }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 14px 0;
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 15px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: #FFFFFF;
+    color: var(--ink);
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn:hover:not(:disabled) {
+    background: var(--surface-soft);
+    border-color: #B2C9C3;
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #0F766E, #0D9488);
+    border-color: transparent;
+    color: #FFFFFF;
+    box-shadow: 0 5px 14px rgba(15, 118, 110, 0.24);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, #0B5F58, #0F766E);
+    border-color: transparent;
+  }
+  .btn-indigo {
+    background: linear-gradient(135deg, #4F46E5, #6366F1);
+    border-color: transparent;
+    color: #FFFFFF;
+    box-shadow: 0 5px 14px rgba(79, 70, 229, 0.24);
+  }
+  .btn-amber {
+    background: linear-gradient(135deg, #D97706, #F59E0B);
+    border-color: transparent;
+    color: #FFFFFF;
+    box-shadow: 0 5px 14px rgba(217, 119, 6, 0.24);
+  }
+  .btn-rose {
+    background: linear-gradient(135deg, #E11D48, #F43F5E);
+    border-color: transparent;
+    color: #FFFFFF;
+    box-shadow: 0 5px 14px rgba(225, 29, 72, 0.22);
+  }
+  .btn-sm {
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    border-radius: 9px;
+  }
+  .btn-full {
+    width: 100%;
+    padding: 13px 16px;
+    font-size: 0.94rem;
+  }
+
+  /* ===== PREVIEW BOX ===== */
+  .preview-stage {
+    background:
+      linear-gradient(45deg, #EEF2F0 25%, transparent 25%),
+      linear-gradient(-45deg, #EEF2F0 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #EEF2F0 75%),
+      linear-gradient(-45deg, transparent 75%, #EEF2F0 75%);
+    background-size: 18px 18px;
+    background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+    background-color: #FAFBF9;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    min-height: 240px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    overflow: hidden;
+    position: relative;
+  }
+  .preview-stage img, .preview-stage canvas {
+    max-height: 310px;
+    width: auto;
+    border-radius: 8px;
+    box-shadow: var(--shadow-md);
+    background: #FFFFFF;
+  }
+  .preview-empty {
+    text-align: center;
+    color: var(--ink-muted);
+    font-size: 0.86rem;
+    padding: 20px;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 14px 0;
+  }
+  .stat-box {
+    background: var(--surface-soft);
+    border: 1px solid #DDE8E4;
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+  }
+  .stat-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .stat-val {
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: var(--ink);
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-val.ok { color: var(--ok); }
+  .stat-val.warn { color: #B45309; }
+
+  /* ===== SIGNATURE PAD ===== */
+  .sig-pad-wrap {
+    margin-top: 12px;
+    border: 1.5px solid #D5D2FB;
+    border-radius: 14px;
+    background: #FFFFFF;
+    overflow: hidden;
+  }
+  .sig-pad-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: var(--surface-indigo);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--indigo);
+  }
+  #sig-draw-canvas {
+    display: block;
+    width: 100%;
+    height: 150px;
+    touch-action: none;
+    cursor: crosshair;
+    background: #FFFFFF;
+  }
+
+  /* ===== PDF PAGE LIST ===== */
+  .pdf-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+    max-height: 360px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .pdf-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #FAFBF9;
+  }
+  .pdf-thumb {
+    width: 48px;
+    height: 58px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #FFFFFF;
+    flex-shrink: 0;
+  }
+  .pdf-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .pdf-name {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pdf-meta {
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+  .pdf-actions {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .mini-ico-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #FFFFFF;
+    color: var(--ink);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+  }
+  .mini-ico-btn:hover { background: var(--surface-soft); }
+  .mini-ico-btn.del:hover { background: var(--rose-soft); color: var(--rose); border-color: #FECDD3; }
+
+  /* ===== MOBILE BOTTOM NAV ===== */
+  .mobile-nav {
+    display: none;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+  @media (max-width: 680px) {
+    .mobile-nav { display: grid; }
+  }
+  .mnav-btn {
+    border: none;
+    background: transparent;
+    padding: 6px 4px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    cursor: pointer;
+  }
+  .mnav-btn.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  /* ===== GUIDE MODAL ===== */
+  #guide-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: rgba(15, 30, 30, 0.48);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  #guide-modal.open { display: flex; }
+  .modal-card {
+    background: #FFFFFF;
+    width: 100%;
+    max-width: 560px;
+    max-height: 85vh;
+    overflow-y: auto;
+    border-radius: 22px;
+    padding: 22px;
+    box-shadow: var(--shadow-lg);
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .modal-step {
+    display: flex;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 14px;
+    background: var(--surface-soft);
+    margin-bottom: 10px;
+  }
+  .step-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    background: var(--primary);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+
+  /* ===== TOAST ===== */
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: 84px;
+    transform: translateX(-50%) translateY(18px);
+    background: #182527;
+    color: #FFFFFF;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.22s ease;
+    z-index: 200;
+    max-width: 92vw;
+    text-align: center;
+  }
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ===== DEVICE VIEWPORT SWITCHER ===== */
+  .viewport-switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+  }
+  .vp-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    width: 30px;
+    height: 28px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .vp-btn:hover {
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.7);
+  }
+  .vp-btn.active {
+    background: var(--primary);
+    color: #FFFFFF;
+    box-shadow: 0 2px 6px rgba(15, 118, 110, 0.25);
+  }
+  @media (max-width: 680px) {
+    .viewport-switcher { display: none; }
+  }
+
+  /* Simulated Device Frame Container */
+  #app-viewport-shell {
+    transition: max-width 0.3s ease, margin 0.3s ease, border-radius 0.3s ease, box-shadow 0.3s ease;
+    width: 100%;
+    margin: 0 auto;
+  }
+  body.vp-mobile {
+    background: #E8ECEA;
+  }
+  body.vp-mobile #app-viewport-shell {
+    max-width: 400px;
+    margin: 18px auto 34px;
+    background: var(--bg);
+    border: 8px solid #1E293B;
+    border-radius: 34px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+    overflow: hidden;
+  }
+  body.vp-mobile .container {
+    padding: 12px 10px 28px;
+  }
+  body.vp-mobile .hero-strip {
+    grid-template-columns: 1fr;
+    padding: 14px;
+  }
+  body.vp-mobile .hero-strip-art { display: none; }
+  body.vp-mobile .tool-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  body.vp-mobile .workspace {
+    grid-template-columns: 1fr;
+  }
+  body.vp-mobile .card { padding: 14px; }
+  body.vp-mobile .form-grid.three {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* Fix: mobile simulated viewport & narrow-screen text wrapping/clipping */
+  body.vp-mobile .saas-kpi-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  body.vp-mobile .saas-kpi {
+    padding: 9px 10px;
+    gap: 8px;
+    min-width: 0;
+  }
+  body.vp-mobile .saas-kpi > div {
+    min-width: 0;
+  }
+  body.vp-mobile .saas-kpi-ico {
+    width: 30px;
+    height: 30px;
+    font-size: 0.92rem;
+  }
+  body.vp-mobile .saas-kpi-val {
+    font-size: 0.86rem;
+    word-break: break-word;
+  }
+  body.vp-mobile .saas-kpi-lbl {
+    font-size: 0.68rem;
+    line-height: 1.25;
+    word-break: break-word;
+  }
+  body.vp-mobile .hero-strip h1 {
+    font-size: 1.18rem;
+    line-height: 1.32;
+  }
+  body.vp-mobile .hero-strip p {
+    font-size: 0.83rem;
+  }
+  body.vp-mobile .tool-tab {
+    padding: 10px;
+    gap: 8px;
+    min-width: 0;
+  }
+  body.vp-mobile .tool-tab > div {
+    min-width: 0;
+  }
+  body.vp-mobile .tool-tab .tab-ico {
+    width: 34px;
+    height: 34px;
+  }
+  body.vp-mobile .tool-tab-title {
+    font-size: 0.82rem;
+    line-height: 1.22;
+    word-break: break-word;
+  }
+  body.vp-mobile .tool-tab-sub {
+    font-size: 0.68rem;
+  }
+  body.vp-mobile .brand-tag,
+  body.vp-mobile .btn-label-hide-sm {
+    display: none;
+  }
+  body.vp-mobile .icon-btn {
+    padding: 7px 9px;
+  }
+  body.vp-mobile .stats-grid {
+    gap: 6px;
+  }
+  body.vp-mobile .stat-box {
+    padding: 8px 6px;
+  }
+  body.vp-mobile .stat-val {
+    font-size: 0.88rem;
+  }
+  body.vp-mobile .header-inner {
+    padding: 8px 10px;
+  }
+
+  body.vp-tablet {
+    background: #E8ECEA;
+  }
+  body.vp-tablet #app-viewport-shell {
+    max-width: 780px;
+    margin: 18px auto 34px;
+    background: var(--bg);
+    border: 10px solid #243238;
+    border-radius: 26px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+    overflow: hidden;
+  }
+  body.vp-tablet .container {
+    padding: 16px 14px 36px;
+  }
+  body.vp-tablet .workspace {
+    grid-template-columns: 1fr;
+  }
+  body.vp-tablet .hero-strip {
+    grid-template-columns: 1fr;
+  }
+  body.vp-tablet .hero-strip-art { display: none; }
+
+  .sws-credit-line {
+    margin-top: 8px;
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    font-size: 0.78rem;
+    color: var(--ink);
+  }
+  .sws-credit-line strong {
+    color: var(--primary);
+    font-weight: 800;
+  }
+  .sws-credit-line .dot {
+    color: var(--ink-muted);
+    opacity: 0.6;
+  }
+  .splash-credit {
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+    text-align: center;
+    margin-top: 2px;
+  }
+  .splash-credit strong {
+    color: var(--primary);
+  }
+
+  /* ===== FOOTER ===== */
+  .app-footer {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 14px 16px 28px;
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+  .privacy-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--ok-soft);
+    color: var(--ok);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  /* ===== SAAS PRODUCT POLISH LAYER ===== */
+  body {
+    background:
+      radial-gradient(circle at 0% 0%, rgba(15, 118, 110, 0.06), transparent 38%),
+      radial-gradient(circle at 100% 10%, rgba(79, 70, 229, 0.055), transparent 36%),
+      radial-gradient(circle at 50% 100%, rgba(217, 119, 6, 0.04), transparent 40%),
+      #F4F6F5;
+  }
+  .app-header {
+    background: rgba(255, 255, 255, 0.90);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(216, 226, 223, 0.9);
+    box-shadow: 0 1px 12px rgba(15, 45, 42, 0.035);
+  }
+  .status-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10B981;
+    margin-right: 5px;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+  }
+  .saas-kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 720px) {
+    .saas-kpi-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+  }
+  .saas-kpi {
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 2px 10px rgba(15, 45, 42, 0.03);
+    min-width: 0;
+  }
+  .saas-kpi > div {
+    min-width: 0;
+  }
+  .saas-kpi-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+  .saas-kpi-val {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.15;
+  }
+  .saas-kpi-lbl {
+    font-size: 0.7rem;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+  .hero-strip {
+    background: linear-gradient(125deg, #0D5C56 0%, #0F766E 52%, #1D4ED8 100%);
+    color: #FFFFFF;
+    border: none;
+    box-shadow: 0 14px 34px rgba(15, 118, 110, 0.18);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-strip::after {
+    content: "";
+    position: absolute;
+    right: -60px;
+    top: -60px;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.14), transparent 70%);
+    pointer-events: none;
+  }
+  .hero-strip .hero-kicker {
+    background: rgba(255, 255, 255, 0.16);
+    color: #E6FFFA;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+  }
+  .hero-strip h1 { color: #FFFFFF; }
+  .hero-strip p { color: rgba(240, 253, 250, 0.92); }
+  .hero-strip-art img {
+    border: 3px solid rgba(255, 255, 255, 0.88);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+  }
+  .card {
+    border-radius: 20px;
+    border: 1px solid rgba(214, 224, 221, 0.95);
+    box-shadow: 0 4px 20px rgba(15, 45, 42, 0.045);
+    transition: box-shadow 0.2s ease;
+  }
+  .card:hover {
+    box-shadow: 0 8px 28px rgba(15, 45, 42, 0.075);
+  }
+  .tool-tab {
+    border-radius: 18px;
+    padding: 14px;
+    box-shadow: 0 2px 10px rgba(15, 45, 42, 0.04);
+  }
+  .saas-footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    margin: 10px 0 6px;
+  }
+  .saas-footer-links button {
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+  .saas-footer-links button:hover { color: var(--primary); }
+  .icon-btn.share-btn {
+    background: var(--indigo-soft);
+    border-color: #D1CEFB;
+    color: var(--indigo);
+  }
+  .icon-btn.share-btn:hover { background: #DCDAFC; }
+
+
+  /* ===== DRAGGABLE FLOATING WHATSAPP CONTACT BUTTON ===== */
+  #dr-whatsapp-fab {
+    position: fixed;
+    right: 16px;
+    bottom: 84px;
+    z-index: 95;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 15px 10px 12px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #16A34A, #0F766E);
+    color: #FFFFFF;
+    text-decoration: none;
+    font-size: 0.84rem;
+    font-weight: 700;
+    box-shadow: 0 8px 22px rgba(15, 118, 110, 0.34);
+    border: 2px solid rgba(255, 255, 255, 0.88);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: box-shadow 0.15s ease, transform 0.15s ease;
+    max-width: calc(100vw - 24px);
+    white-space: nowrap;
+  }
+  #dr-whatsapp-fab:active,
+  #dr-whatsapp-fab.dragging {
+    cursor: grabbing;
+    box-shadow: 0 14px 30px rgba(15, 118, 110, 0.44);
+    transform: scale(1.03);
+  }
+  .wa-grip {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 2.5px;
+    opacity: 0.78;
+    margin-right: 1px;
+  }
+  .wa-grip span {
+    display: flex;
+    gap: 2.5px;
+  }
+  .wa-grip i {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: currentColor;
+    display: block;
+  }
+  @media (min-width: 681px) {
+    #dr-whatsapp-fab {
+      bottom: 22px;
+      right: 22px;
+    }
+  }
+  @media (max-width: 480px) {
+    #dr-whatsapp-fab {
+      padding: 9px 12px 9px 10px;
+      font-size: 0.78rem;
+    }
+  }
+
+</style>
+</head>
+<body>
+
+<!-- EMBEDDED USER GUIDE AUDIO -->
+<audio id="guide-audio" preload="auto" src="assets/audio-guide.mp3"></audio>
+
+<!-- WELCOME SPLASH SCREEN -->
+<div id="splash-overlay" role="dialog" aria-modal="true" aria-label="Welcome to DocuReady">
+  <div class="splash-card">
+    <div class="splash-body">
+      <div class="splash-brand">
+        <img src="assets/icon.png" alt="DocuReady Icon" />
+        <div>
+          <div class="splash-title">Docu<span>Ready</span></div>
+          <div class="splash-sub">SWS Ready • 100% Private</div>
+        </div>
+      </div>
+      <p class="splash-desc">
+        সরকারি চাকরি বা পরীক্ষার ফর্ম ফিলআপের আগে <strong>ছবি (20–50 KB)</strong>, <strong>সিগনেচার ক্রপ</strong>, <strong>নাম ও তারিখ স্ট্যাম্প</strong> এবং <strong>একাধিক ছবির PDF (100–200 KB)</strong> — সব তৈরি করুন এক জায়গায়। কোনো ডেটা সার্ভারে যায় না!
+      </p>
+      <div class="splash-pills">
+        <span class="splash-pill">🔒 100% ব্রাউজার-ভিত্তিক</span>
+        <span class="splash-pill indigo">⚡ Exact KB কম্প্রেশন</span>
+        <span class="splash-pill amber">🎧 বাংলা অডিও গাইড</span>
+      </div>
+      <div class="splash-actions">
+        <button class="btn-splash-primary" id="btn-enter-audio">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          শুরু করুন ও অডিও গাইড শুনুন
+        </button>
+        <button class="btn-splash-secondary" id="btn-enter-silent">
+          সরাসরি অ্যাপে প্রবেশ করুন →
+        </button>
+        <div class="splash-credit"><strong>SWS • Sovan Web Studio</strong> | Made by <strong>Shovan Kapri</strong></div>
+      </div>
+    </div>
+    <div class="splash-visual">
+      <video id="splash-video" src="assets/promo-video.mp4" poster="assets/hero.jpg" autoplay loop muted playsinline preload="auto"></video>
+      <div class="splash-privacy-note">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
+        Zero Server Upload • অফলাইনেও চলে
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand-lockup">
+      <img src="assets/icon.png" alt="DocuReady" />
+      <div>
+        <div class="brand-name">Docu<span>Ready</span></div>
+        <div class="brand-tag"><span class="status-dot"></span><span data-i18n="brandTag">১০০% সুরক্ষিত • অফলাইন ফর্ম টুল</span></div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="viewport-switcher" id="viewport-switcher" role="group" aria-label="Device Preview">
+        <button class="vp-btn" data-vp="mobile" title="Mobile View (390px)" aria-label="Mobile View">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+        </button>
+        <button class="vp-btn" data-vp="tablet" title="Tablet View (768px)" aria-label="Tablet View">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2.5"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+        </button>
+        <button class="vp-btn active" data-vp="desktop" title="Computer View (Full)" aria-label="Computer View">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+        </button>
+      </div>
+      <button class="icon-btn audio-btn" id="hdr-audio-btn" title="Audio Guide">
+        <span class="wave-bars"><i></i><i></i><i></i></span>
+        <span class="btn-label-hide-sm" data-i18n="guideAudio">অডিও গাইড</span>
+      </button>
+      <button class="icon-btn" id="hdr-guide-btn" title="Quick Guide">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        <span class="btn-label-hide-sm" data-i18n="howToUse">ব্যবহারবিধি</span>
+      </button>
+      <button class="icon-btn share-btn" id="hdr-share-btn" title="Share DocuReady">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+        <span class="btn-label-hide-sm" data-i18n="shareBtn">শেয়ার</span>
+      </button>
+      <button class="icon-btn" id="lang-toggle-btn">EN</button>
+    </div>
+  </div>
+</header>
+
+<!-- COLLAPSIBLE AUDIO PLAYER BAR -->
+<div id="audio-bar">
+  <div class="audio-bar-inner">
+    <button class="audio-ctrl-btn" id="audio-play-toggle" aria-label="Play or Pause">
+      <svg id="audio-icon-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+      <svg id="audio-icon-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>
+    </button>
+    <div class="audio-meta">
+      <div class="audio-meta-title">
+        <span data-i18n="audioBarTitle">🎧 DocuReady সম্পূর্ণ বাংলা ইউজার গাইড</span>
+        <span class="audio-time" id="audio-time-label">0:00 / 2:12</span>
+      </div>
+      <input type="range" class="audio-seek" id="audio-seek" min="0" max="100" value="0" step="0.1" />
+    </div>
+    <button class="audio-close" id="audio-bar-close" title="Close">×</button>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div id="app-viewport-shell">
+<main class="container">
+  <!-- HERO STRIP -->
+  <section class="hero-strip">
+    <div>
+      <div class="hero-kicker">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
+        <span data-i18n="heroKicker">কোনো সার্ভারে আপলোড হয় না • ১০০% নিরাপদ</span>
+      </div>
+      <h1 data-i18n="heroTitle">পরীক্ষা ও চাকরির ফর্মের ছবি, সই ও PDF — সব প্রস্তুত এক ক্লিকে</h1>
+      <p data-i18n="heroDesc">SSC, UPSC, WBPSC, Railway, Banking বা যেকোনো ফর্মের জন্য নির্দিষ্ট KB সাইজে ফটো কম্প্রেস করুন, সিগনেচার পরিষ্কার করুন, নাম-তারিখ বসান আর একাধিক ছবি জুড়ে নিখুঁত PDF বানান।</p>
+    </div>
+    <div class="hero-strip-art">
+      <div class="video-card-wrap">
+        <video id="hero-video" src="assets/promo-video.mp4" poster="assets/hero.jpg" autoplay loop muted playsinline preload="auto"></video>
+        <button type="button" class="vid-mute-btn" id="hero-vid-mute" title="Mute / Unmute">🔇</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SAAS TRUST / KPI STRIP -->
+  <section class="saas-kpi-row" aria-label="Platform highlights">
+    <div class="saas-kpi">
+      <div class="saas-kpi-ico" style="background:var(--primary-soft);color:var(--primary);">🛡️</div>
+      <div>
+        <div class="saas-kpi-val">0 KB</div>
+        <div class="saas-kpi-lbl" data-i18n="kpiUpload">সার্ভারে আপলোড</div>
+      </div>
+    </div>
+    <div class="saas-kpi">
+      <div class="saas-kpi-ico" style="background:var(--indigo-soft);color:var(--indigo);">🎯</div>
+      <div>
+        <div class="saas-kpi-val">20–50 KB</div>
+        <div class="saas-kpi-lbl" data-i18n="kpiExact">নিখুঁত ফটো ও সই</div>
+      </div>
+    </div>
+    <div class="saas-kpi">
+      <div class="saas-kpi-ico" style="background:var(--amber-soft);color:var(--amber);">⚡</div>
+      <div>
+        <div class="saas-kpi-val">4-in-1</div>
+        <div class="saas-kpi-lbl" data-i18n="kpiTools">অল-ইন-ওয়ান স্টুডিও</div>
+      </div>
+    </div>
+    <div class="saas-kpi">
+      <div class="saas-kpi-ico" style="background:var(--rose-soft);color:var(--rose);">📄</div>
+      <div>
+        <div class="saas-kpi-val">100–200 KB</div>
+        <div class="saas-kpi-lbl" data-i18n="kpiPdf">মাল্টি-পেজ PDF</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOOL NAVIGATION TABS -->
+  <nav class="tool-tabs" role="tablist">
+    <button class="tool-tab active" data-tab="photo" role="tab">
+      <div class="tab-ico teal">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg>
+      </div>
+      <div>
+        <div class="tool-tab-title" data-i18n="tabPhoto">ফটো রিসাইজার</div>
+        <div class="tool-tab-sub">20–50 KB Exact</div>
+      </div>
+    </button>
+    <button class="tool-tab" data-tab="signature" role="tab">
+      <div class="tab-ico indigo">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+      </div>
+      <div>
+        <div class="tool-tab-title" data-i18n="tabSig">সিগনেচার স্টুডিও</div>
+        <div class="tool-tab-sub" data-i18n="tabSigSub">ক্রপ ও ক্লিন</div>
+      </div>
+    </button>
+    <button class="tool-tab" data-tab="stamp" role="tab">
+      <div class="tab-ico amber">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><path d="M8 15h8"></path></svg>
+      </div>
+      <div>
+        <div class="tool-tab-title" data-i18n="tabStamp">নাম ও তারিখ</div>
+        <div class="tool-tab-sub" data-i18n="tabStampSub">লাইভ স্ট্যাম্প</div>
+      </div>
+    </button>
+    <button class="tool-tab" data-tab="pdf" role="tab">
+      <div class="tab-ico rose">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>
+      </div>
+      <div>
+        <div class="tool-tab-title" data-i18n="tabPdf">ইমেজ টু PDF</div>
+        <div class="tool-tab-sub">100–200 KB PDF</div>
+      </div>
+    </button>
+  </nav>
+
+  <!-- ================= PANEL 1: PHOTO RESIZER ================= -->
+  <section class="panel active" id="panel-photo">
+    <div class="workspace">
+      <div class="card">
+        <div class="card-title">
+          <div class="card-title-left">
+            <span data-i18n="p1Title">১. ছবি আপলোড ও প্রিসেট</span>
+          </div>
+          <button class="btn btn-sm" id="photo-sample-btn" data-i18n="trySample">স্যাম্পল ছবি দেখুন</button>
+        </div>
+
+        <div class="dropzone" id="photo-dropzone">
+          <input type="file" id="photo-input" accept="image/*" />
+          <div class="dz-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          </div>
+          <div class="dz-title" data-i18n="uploadPhoto">ছবি সিলেক্ট করুন বা এখানে ছেড়ে দিন</div>
+          <div class="dz-sub">JPG, PNG, WebP • 100% Private</div>
+        </div>
+
+        <div class="divider"></div>
+        <div style="font-size:0.78rem;font-weight:700;color:var(--ink-muted);margin-bottom:8px;" data-i18n="examPresets">পরীক্ষার প্রিসেট বেছে নিন:</div>
+        <div class="preset-grid" id="photo-presets">
+          <button class="preset-chip active" data-preset="ssc">SSC (20–50 KB)</button>
+          <button class="preset-chip" data-preset="wbpsc">WBPSC / Police (20–50 KB)</button>
+          <button class="preset-chip" data-preset="upsc">UPSC (20–300 KB)</button>
+          <button class="preset-chip" data-preset="rrb">RRB / Rail (20–50 KB)</button>
+          <button class="preset-chip" data-preset="ibps">IBPS / Bank (20–50 KB)</button>
+          <button class="preset-chip" data-preset="neet">NEET / JEE (10–200 KB)</button>
+          <button class="preset-chip" data-preset="passport">Passport (20–100 KB)</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label><span data-i18n="minKb">সর্বনিম্ন KB</span></label>
+            <input type="number" id="photo-min-kb" value="20" min="5" max="2000" />
+          </div>
+          <div class="field">
+            <label><span data-i18n="maxKb">সর্বোচ্চ KB</span></label>
+            <input type="number" id="photo-max-kb" value="50" min="10" max="5000" />
+          </div>
+          <div class="field">
+            <label><span data-i18n="widthPx">প্রস্থ (Width px)</span></label>
+            <input type="number" id="photo-width" value="350" min="50" max="2400" />
+          </div>
+          <div class="field">
+            <label><span data-i18n="heightPx">উচ্চতা (Height px)</span></label>
+            <input type="number" id="photo-height" value="450" min="50" max="2400" />
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label><span data-i18n="brightness">উজ্জ্বলতা</span><span id="photo-bright-val">100%</span></label>
+            <input type="range" id="photo-bright" min="60" max="150" value="100" />
+          </div>
+          <div class="field">
+            <label><span data-i18n="contrast">কনট্রাস্ট</span><span id="photo-contrast-val">100%</span></label>
+            <input type="range" id="photo-contrast" min="60" max="160" value="100" />
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label data-i18n="fitMode">ক্রপ / ফিট মোড</label>
+            <select id="photo-fit">
+              <option value="cover" data-i18n="fitCover">স্মার্ট ক্রপ (ফ্রেম পূরণ)</option>
+              <option value="contain" data-i18n="fitContain">সম্পূর্ণ ছবি (সাদা ব্যাকগ্রাউন্ড)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label data-i18n="format">ফরম্যাট</label>
+            <select id="photo-format">
+              <option value="image/jpeg">JPG (সবচেয়ে গ্রহণযোগ্য)</option>
+              <option value="image/webp">WebP (হালকা)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-sm" id="photo-rotate-btn">↻ 90° ঘোরান</button>
+          <button class="btn btn-sm" id="photo-flip-btn">⇄ ফ্লিপ</button>
+          <button class="btn btn-sm" id="photo-to-stamp-btn" data-i18n="sendToStamp">নাম-তারিখ স্ট্যাম্পে পাঠান →</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <div class="card-title-left" data-i18n="liveResult">লাইভ প্রিভিউ ও সাইজ</div>
+          <span class="badge" id="photo-status-badge" data-i18n="waitingUpload">ছবির অপেক্ষায়</span>
+        </div>
+
+        <div class="preview-stage" id="photo-preview-stage">
+          <div class="preview-empty" id="photo-empty-msg">
+            <div style="font-size:2rem;margin-bottom:6px;">🖼️</div>
+            <div data-i18n="photoEmpty">বামদিকে একটি ছবি আপলোড করুন অথবা “স্যাম্পল ছবি দেখুন”-এ ট্যাপ করুন।</div>
+          </div>
+          <img id="photo-preview-img" alt="Compressed Photo Preview" style="display:none;" />
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label" data-i18n="origSize">আসল সাইজ</div>
+            <div class="stat-val" id="photo-orig-kb">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label" data-i18n="newSize">নতুন সাইজ</div>
+            <div class="stat-val ok" id="photo-out-kb">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label" data-i18n="quality">কোয়ালিটি</div>
+            <div class="stat-val" id="photo-out-q">—</div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-full" id="photo-download-btn" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <span data-i18n="downloadPhoto">রেডি ফটো ডাউনলোড করুন</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PANEL 2: SIGNATURE STUDIO ================= -->
+  <section class="panel" id="panel-signature">
+    <div class="workspace">
+      <div class="card">
+        <div class="card-title">
+          <div class="card-title-left" data-i18n="s1Title">২. সিগনেচার আপলোড বা আঁকুন</div>
+          <span class="badge indigo">10–20 KB Ready</span>
+        </div>
+
+        <div class="dropzone indigo" id="sig-dropzone">
+          <input type="file" id="sig-input" accept="image/*" />
+          <div class="dz-icon" style="color:var(--indigo);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+          </div>
+          <div class="dz-title" data-i18n="uploadSig">সইয়ের ছবি আপলোড করুন</div>
+          <div class="dz-sub" data-i18n="uploadSigSub">খাতায় করা সইয়ের পরিষ্কার ছবি তুলুন</div>
+        </div>
+
+        <div class="sig-pad-wrap">
+          <div class="sig-pad-head">
+            <span data-i18n="orDrawSig">অথবা আঙুল/মাউস দিয়ে এখানে সই করুন</span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-sm" id="sig-pad-clear" data-i18n="clear">মুছুন</button>
+              <button class="btn btn-sm btn-indigo" id="sig-pad-use" data-i18n="useDrawing">ব্যবহার করুন</button>
+            </div>
+          </div>
+          <canvas id="sig-draw-canvas" width="600" height="200"></canvas>
+        </div>
+
+        <div class="divider"></div>
+        <div class="preset-grid" id="sig-presets">
+          <button class="preset-chip indigo active" data-spreset="std">Standard (10–20 KB)</button>
+          <button class="preset-chip indigo" data-spreset="upsc">UPSC / SSC (10–30 KB)</button>
+          <button class="preset-chip indigo" data-spreset="wide">Wide (20–50 KB)</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="field indigo">
+            <label><span data-i18n="whitener">ব্যাকগ্রাউন্ড সাদা করুন</span><span id="sig-white-val">35%</span></label>
+            <input type="range" id="sig-white" min="0" max="95" value="35" />
+          </div>
+          <div class="field indigo">
+            <label><span data-i18n="inkDark">কালির গাঢ়ত্ব</span><span id="sig-dark-val">120%</span></label>
+            <input type="range" id="sig-dark" min="80" max="200" value="120" />
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field indigo">
+            <label><span data-i18n="cropLR">বাম-ডান ক্রপ</span><span id="sig-crop-x-val">0%</span></label>
+            <input type="range" id="sig-crop-x" min="0" max="35" value="0" />
+          </div>
+          <div class="field indigo">
+            <label><span data-i18n="cropTB">উপর-নিচ ক্রপ</span><span id="sig-crop-y-val">0%</span></label>
+            <input type="range" id="sig-crop-y" min="0" max="35" value="0" />
+          </div>
+        </div>
+
+        <div class="form-grid three">
+          <div class="field">
+            <label data-i18n="inkColor">কালির রঙ</label>
+            <select id="sig-ink-color">
+              <option value="orig" data-i18n="inkOrig">আসল রঙ</option>
+              <option value="black" selected data-i18n="inkBlack">গাঢ় কালো</option>
+              <option value="blue" data-i18n="inkBlue">ক্লাসিক নীল</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Min KB</label>
+            <input type="number" id="sig-min-kb" value="10" min="3" max="500" />
+          </div>
+          <div class="field">
+            <label>Max KB</label>
+            <input type="number" id="sig-max-kb" value="20" min="5" max="1000" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-sm" id="sig-rotate-btn">↻ 90° ঘোরান</button>
+          <button class="btn btn-sm" id="sig-auto-clean-btn" data-i18n="autoClean">✨ অটো ক্লিন</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <div class="card-title-left" data-i18n="sigPreview">ক্লিন সিগনেচার প্রিভিউ</div>
+          <span class="badge indigo" id="sig-status-badge" data-i18n="waitingUpload">সিগনেচারের অপেক্ষায়</span>
+        </div>
+
+        <div class="preview-stage">
+          <div class="preview-empty" id="sig-empty-msg">
+            <div style="font-size:2rem;margin-bottom:6px;">✍️</div>
+            <div data-i18n="sigEmpty">সিগনেচারের ছবি আপলোড করুন অথবা উপরের প্যাডে সই করে “ব্যবহার করুন” চাপুন।</div>
+          </div>
+          <img id="sig-preview-img" alt="Cleaned Signature Preview" style="display:none;" />
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label" data-i18n="dims">সাইজ (px)</div>
+            <div class="stat-val" id="sig-out-dim">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label" data-i18n="newSize">ফাইল সাইজ</div>
+            <div class="stat-val ok" id="sig-out-kb">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label" data-i18n="quality">কোয়ালিটি</div>
+            <div class="stat-val" id="sig-out-q">—</div>
+          </div>
+        </div>
+
+        <button class="btn btn-indigo btn-full" id="sig-download-btn" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <span data-i18n="downloadSig">ক্লিন সিগনেচার ডাউনলোড করুন</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PANEL 3: NAME & DATE STAMP ================= -->
+  <section class="panel" id="panel-stamp">
+    <div class="workspace">
+      <div class="card">
+        <div class="card-title">
+          <div class="card-title-left" data-i18n="t1Title">৩. ছবির ওপর নাম ও তারিখ</div>
+          <button class="btn btn-sm" id="stamp-use-photo-btn" data-i18n="useFromPhoto">ফটো ট্যাবের ছবি নিন</button>
+        </div>
+
+        <div class="dropzone" id="stamp-dropzone" style="padding:16px;">
+          <input type="file" id="stamp-input" accept="image/*" />
+          <div class="dz-title" data-i18n="uploadStampPhoto">নতুন ছবি আপলোড করুন বা ট্যাব ১-এর ছবি ব্যবহার করুন</div>
+          <div class="dz-sub">Live Bengali & English Preview</div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="field" style="margin-bottom:10px;">
+          <label data-i18n="candName">প্রার্থীর নাম (Name)</label>
+          <input type="text" id="stamp-name" placeholder="যেমন: Sovan Das বা শোভন দাস" />
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>
+              <span data-i18n="photoDate">ছবির তারিখ (DOP)</span>
+              <a href="javascript:void(0)" id="stamp-today-btn" style="color:var(--amber);text-decoration:none;" data-i18n="today">আজকের তারিখ</a>
+            </label>
+            <input type="date" id="stamp-date" />
+          </div>
+          <div class="field">
+            <label data-i18n="datePrefix">তারিখের লেবেল</label>
+            <select id="stamp-prefix">
+              <option value="DOP: ">DOP: (Date of Photo)</option>
+              <option value="DATE: ">DATE:</option>
+              <option value="তারিখ: ">তারিখ:</option>
+              <option value="">শুধু তারিখ</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label data-i18n="barPos">পজিশন</label>
+            <select id="stamp-pos">
+              <option value="bottom" data-i18n="posBottom">ছবির নিচে (জনপ্রিয়)</option>
+              <option value="top" data-i18n="posTop">ছবির উপরে</option>
+            </select>
+          </div>
+          <div class="field">
+            <label data-i18n="barTheme">ব্যাকগ্রাউন্ড রঙ</label>
+            <select id="stamp-theme">
+              <option value="white">সাদা পট্টি, কালো লেখা</option>
+              <option value="cream">হালকা ক্রিম, কালো লেখা</option>
+              <option value="dark">কালো পট্টি, সাদা লেখা</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field amber">
+            <label><span data-i18n="fontSize">লেখার সাইজ</span><span id="stamp-font-val">18px</span></label>
+            <input type="range" id="stamp-font-size" min="11" max="34" value="18" />
+          </div>
+          <div class="field amber">
+            <label><span data-i18n="maxKb">সর্বোচ্চ KB টার্গেট</span></label>
+            <input type="number" id="stamp-max-kb" value="50" min="15" max="1000" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <div class="card-title-left" data-i18n="stampPreview">নাম ও তারিখসহ লাইভ প্রিভিউ</div>
+          <span class="badge warn" id="stamp-status-badge" data-i18n="waitingUpload">ছবির অপেক্ষায়</span>
+        </div>
+
+        <div class="preview-stage">
+          <div class="preview-empty" id="stamp-empty-msg">
+            <div style="font-size:2rem;margin-bottom:6px;">🗓️</div>
+            <div data-i18n="stampEmpty">ফটো ট্যাব থেকে ছবি আনুন বা এখানে নতুন ছবি আপলোড করুন।</div>
+          </div>
+          <img id="stamp-preview-img" alt="Stamped Photo Preview" style="display:none;" />
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label" data-i18n="dims">সাইজ (px)</div>
+            <div class="stat-val" id="stamp-out-dim">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label" data-i18n="newSize">ফাইল সাইজ</div>
+            <div class="stat-val ok" id="stamp-out-kb">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label" data-i18n="quality">কোয়ালিটি</div>
+            <div class="stat-val" id="stamp-out-q">—</div>
+          </div>
+        </div>
+
+        <button class="btn btn-amber btn-full" id="stamp-download-btn" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <span data-i18n="downloadStamp">নাম-তারিখসহ ছবি ডাউনলোড করুন</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PANEL 4: MULTI-IMAGE TO PDF ================= -->
+  <section class="panel" id="panel-pdf">
+    <div class="workspace">
+      <div class="card">
+        <div class="card-title">
+          <div class="card-title-left" data-i18n="d1Title">৪. একাধিক ছবি জুড়ে PDF</div>
+          <button class="btn btn-sm" id="pdf-clear-btn" data-i18n="clearAll">সব মুছুন</button>
+        </div>
+
+        <div class="dropzone rose" id="pdf-dropzone">
+          <input type="file" id="pdf-input" accept="image/*" multiple />
+          <div class="dz-icon" style="color:var(--rose);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+          </div>
+          <div class="dz-title" data-i18n="uploadPdfImgs">এক বা একাধিক ডকুমেন্ট ছবি যোগ করুন</div>
+          <div class="dz-sub" data-i18n="uploadPdfSub">মার্কশিট, আইডি কার্ড, সার্টিফিকেট (JPG/PNG)</div>
+        </div>
+
+        <div class="pdf-list" id="pdf-page-list">
+          <div style="text-align:center;color:var(--ink-muted);font-size:0.82rem;padding:18px 8px;" data-i18n="pdfEmptyList">
+            এখনো কোনো ছবি যোগ করা হয়নি। উপরে ট্যাপ করে একাধিক ছবি সিলেক্ট করুন।
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <div class="card-title-left" data-i18n="pdfSettings">PDF সেটিংস ও টার্গেট সাইজ</div>
+          <span class="badge rose" id="pdf-status-badge">0 Pages</span>
+        </div>
+
+        <div style="font-size:0.78rem;font-weight:700;color:var(--ink-muted);margin-bottom:8px;" data-i18n="pdfTargetLabel">টার্গেট PDF সাইজ:</div>
+        <div class="preset-grid" id="pdf-presets">
+          <button class="preset-chip rose" data-pkb="100">≤ 100 KB</button>
+          <button class="preset-chip rose active" data-pkb="200">100–200 KB</button>
+          <button class="preset-chip rose" data-pkb="300">≤ 300 KB</button>
+          <button class="preset-chip rose" data-pkb="500">≤ 500 KB</button>
+          <button class="preset-chip rose" data-pkb="1024">≤ 1 MB</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label data-i18n="customMaxKb">সর্বোচ্চ KB (Custom)</label>
+            <input type="number" id="pdf-max-kb" value="200" min="30" max="10000" />
+          </div>
+          <div class="field">
+            <label data-i18n="pageSize">পেজ সাইজ</label>
+            <select id="pdf-page-size">
+              <option value="a4-portrait">A4 Portrait (সরকারি স্ট্যান্ডার্ড)</option>
+              <option value="a4-landscape">A4 Landscape</option>
+              <option value="fit">Fit to Image (আসল অনুপাত)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label data-i18n="margin">মার্জিন</label>
+            <select id="pdf-margin">
+              <option value="18">হালকা (Standard)</option>
+              <option value="0">কোনো মার্জিন নেই</option>
+              <option value="34">বড় মার্জিন</option>
+            </select>
+          </div>
+          <div class="field">
+            <label data-i18n="pdfFileName">ফাইলের নাম</label>
+            <input type="text" id="pdf-filename" value="docuready_documents" />
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label" data-i18n="totalPages">মোট পেজ</div>
+            <div class="stat-val" id="pdf-stat-pages">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label" data-i18n="pdfFinalSize">PDF সাইজ</div>
+            <div class="stat-val ok" id="pdf-stat-size">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label" data-i18n="quality">কোয়ালিটি</div>
+            <div class="stat-val" id="pdf-stat-q">—</div>
+          </div>
+        </div>
+
+        <button class="btn btn-rose btn-full" id="pdf-generate-btn" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <span data-i18n="buildDownloadPdf">PDF তৈরি ও ডাউনলোড করুন</span>
+        </button>
+
+        <p style="font-size:0.74rem;color:var(--ink-muted);margin-top:10px;line-height:1.5;text-align:center;" data-i18n="pdfHint">
+          💡 টিপ: ইমেজগুলো স্বয়ংক্রিয়ভাবে অপ্টিমাইজ হয়ে টার্গেট KB-এর নিচে PDF হিসেবে সেভ হবে। সম্পূর্ণ প্রসেস আপনার ডিভাইসেই হয়।
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- FOOTER -->
+<footer class="app-footer">
+  <div class="privacy-pill">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+    100% Client-Side Privacy • Zero Server Upload
+  </div>
+  <div class="saas-footer-links">
+    <button type="button" data-tab="photo">ফটো রিসাইজার</button>
+    <button type="button" data-tab="signature">সিগনেচার স্টুডিও</button>
+    <button type="button" data-tab="stamp">নাম ও তারিখ</button>
+    <button type="button" data-tab="pdf">ইমেজ টু PDF</button>
+  </div>
+  <div><strong>DocuReady (SWS Ready)</strong> — সরকারি চাকরি ও পরীক্ষার ফর্ম প্রস্তুতির স্মার্ট SaaS স্টুডিও</div>
+  <div class="sws-credit-line">
+    <span><strong>SWS</strong> • Sovan Web Studio</span>
+    <span class="dot">|</span>
+    <span>Made by <strong>Shovan Kapri</strong></span>
+  </div>
+</footer>
+</div>
+
+<!-- MOBILE BOTTOM NAV -->
+<nav class="mobile-nav" aria-label="Mobile Navigation">
+  <button class="mnav-btn active" data-tab="photo">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg>
+    <span data-i18n="mPhoto">ফটো</span>
+  </button>
+  <button class="mnav-btn" data-tab="signature">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+    <span data-i18n="mSig">সই</span>
+  </button>
+  <button class="mnav-btn" data-tab="stamp">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+    <span data-i18n="mStamp">নাম-তারিখ</span>
+  </button>
+  <button class="mnav-btn" data-tab="pdf">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+    <span>PDF</span>
+  </button>
+</nav>
+
+<!-- QUICK GUIDE MODAL -->
+<div id="guide-modal" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 style="font-size:1.15rem;font-weight:800;" data-i18n="guideModalTitle">📖 DocuReady ব্যবহারবিধি</h2>
+      <button class="btn btn-sm" id="guide-modal-close">✕</button>
+    </div>
+    <div class="modal-step">
+      <div class="step-num">1</div>
+      <div>
+        <strong>ফটো রিসাইজার (20–50 KB)</strong>
+        <p style="font-size:0.84rem;color:var(--ink-muted);margin-top:2px;">ছবি আপলোড করুন, SSC/WBPSC/UPSC/RRB প্রিসেট বেছে নিন। অ্যাপ নিজেই নিখুঁত KB সাইজে কম্প্রেস করে দেবে।</p>
+      </div>
+    </div>
+    <div class="modal-step">
+      <div class="step-num" style="background:var(--indigo);">2</div>
+      <div>
+        <strong>সিগনেচার স্টুডিও</strong>
+        <p style="font-size:0.84rem;color:var(--ink-muted);margin-top:2px;">খাতায় করা সইয়ের ছবি তুলুন বা সরাসরি প্যাডে সই করুন। ‘ব্যাকগ্রাউন্ড সাদা করুন’ স্লাইডার বাড়ালে কাগজ ঝকঝকে সাদা হয়ে 10–20 KB-তে সেভ হবে।</p>
+      </div>
+    </div>
+    <div class="modal-step">
+      <div class="step-num" style="background:var(--amber);">3</div>
+      <div>
+        <strong>নাম ও তারিখ স্ট্যাম্প</strong>
+        <p style="font-size:0.84rem;color:var(--ink-muted);margin-top:2px;">ছবির নিচে বাংলা বা ইংরেজিতে নাম ও ছবির তারিখ (DOP) বসিয়ে নির্দিষ্ট KB সাইজে ডাউনলোড করুন।</p>
+      </div>
+    </div>
+    <div class="modal-step">
+      <div class="step-num" style="background:var(--rose);">4</div>
+      <div>
+        <strong>ইমেজ টু PDF বিল্ডার (100–200 KB)</strong>
+        <p style="font-size:0.84rem;color:var(--ink-muted);margin-top:2px;">একাধিক ছবি একসাথে যোগ করুন, ▲▼ দিয়ে আগে-পিছে সাজান এবং টার্গেট KB দিয়ে এক ক্লিকে PDF বানান।</p>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-full" id="guide-modal-play-audio" style="margin-top:8px;">
+      🎧 বাংলা অডিও গাইড চালু করুন
+    </button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ===== HELPERS =====
+  const $ = (id) => document.getElementById(id);
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function formatKB(bytes) {
+    if (!bytes && bytes !== 0) return '—';
+    if (bytes < 1024) return bytes + ' B';
+    const kb = bytes / 1024;
+    if (kb >= 1024) return (kb / 1024).toFixed(2) + ' MB';
+    return kb.toFixed(1) + ' KB';
+  }
+
+  function formatTime(sec) {
+    if (!isFinite(sec) || sec < 0) return '0:00';
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function loadImageFromFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => resolve({ img, dataUrl: reader.result, size: file.size, name: file.name });
+        img.onerror = () => reject(new Error('Invalid image'));
+        img.src = reader.result;
+      };
+      reader.onerror = () => reject(new Error('File read error'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function loadImageFromUrl(url) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = url;
+    });
+  }
+
+  function canvasToBlob(canvas, mime, quality) {
+    return new Promise((resolve) => {
+      canvas.toBlob((blob) => resolve(blob), mime, quality);
+    });
+  }
+
+  async function compressCanvasToRange(canvas, mime, minKB, maxKB) {
+    const maxBytes = maxKB * 1024;
+    const minBytes = minKB * 1024;
+    let lo = 0.08, hi = 0.96;
+    let bestBlob = null, bestQ = 0.85;
+
+    // First try highest quality
+    const topBlob = await canvasToBlob(canvas, mime, hi);
+    if (topBlob && topBlob.size <= maxBytes) {
+      return { blob: topBlob, quality: hi, underMin: topBlob.size < minBytes };
+    }
+
+    // Binary search for largest quality <= maxBytes
+    for (let i = 0; i < 8; i++) {
+      const mid = (lo + hi) / 2;
+      const b = await canvasToBlob(canvas, mime, mid);
+      if (!b) continue;
+      if (b.size <= maxBytes) {
+        bestBlob = b;
+        bestQ = mid;
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    }
+
+    if (!bestBlob) {
+      bestBlob = await canvasToBlob(canvas, mime, 0.06);
+      bestQ = 0.06;
+    }
+
+    // If still slightly above maxBytes, gently scale canvas down
+    if (bestBlob && bestBlob.size > maxBytes) {
+      let scale = 0.85;
+      while (scale >= 0.35 && bestBlob.size > maxBytes) {
+        const tmp = document.createElement('canvas');
+        tmp.width = Math.max(80, Math.round(canvas.width * scale));
+        tmp.height = Math.max(80, Math.round(canvas.height * scale));
+        const tctx = tmp.getContext('2d');
+        tctx.fillStyle = '#FFFFFF';
+        tctx.fillRect(0, 0, tmp.width, tmp.height);
+        tctx.drawImage(canvas, 0, 0, tmp.width, tmp.height);
+        const b = await canvasToBlob(tmp, mime, 0.45);
+        if (b && b.size <= maxBytes) {
+          bestBlob = b;
+          bestQ = 0.45;
+          break;
+        }
+        scale -= 0.12;
+      }
+    }
+
+    return { blob: bestBlob, quality: bestQ, underMin: bestBlob && bestBlob.size < minBytes };
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 300);
+  }
+
+  // ===== I18N =====
+  const I18N = {
+    bn: {
+      brandTag: '১০০% সুরক্ষিত • অফলাইন ফর্ম টুল',
+      guideAudio: 'অডিও গাইড',
+      shareBtn: 'শেয়ার',
+      kpiUpload: 'সার্ভারে আপলোড',
+      kpiExact: 'নিখুঁত ফটো ও সই',
+      kpiTools: 'অল-ইন-ওয়ান স্টুডিও',
+      kpiPdf: 'মাল্টি-পেজ PDF',
+      howToUse: 'ব্যবহারবিধি',
+      audioBarTitle: '🎧 DocuReady সম্পূর্ণ বাংলা ইউজার গাইড',
+      heroKicker: 'কোনো সার্ভারে আপলোড হয় না • ১০০% নিরাপদ',
+      heroTitle: 'পরীক্ষা ও চাকরির ফর্মের ছবি, সই ও PDF — সব প্রস্তুত এক ক্লিকে',
+      heroDesc: 'SSC, UPSC, WBPSC, Railway, Banking বা যেকোনো ফর্মের জন্য নির্দিষ্ট KB সাইজে ফটো কম্প্রেস করুন, সিগনেচার পরিষ্কার করুন, নাম-তারিখ বসান আর একাধিক ছবি জুড়ে নিখুঁত PDF বানান।',
+      tabPhoto: 'ফটো রিসাইজার',
+      tabSig: 'সিগনেচার স্টুডিও',
+      tabSigSub: 'ক্রপ ও ক্লিন',
+      tabStamp: 'নাম ও তারিখ',
+      tabStampSub: 'লাইভ স্ট্যাম্প',
+      tabPdf: 'ইমেজ টু PDF',
+      mPhoto: 'ফটো',
+      mSig: 'সই',
+      mStamp: 'নাম-তারিখ',
+      p1Title: '১. ছবি আপলোড ও প্রিসেট',
+      trySample: 'স্যাম্পল ছবি দেখুন',
+      uploadPhoto: 'ছবি সিলেক্ট করুন বা এখানে ছেড়ে দিন',
+      examPresets: 'পরীক্ষার প্রিসেট বেছে নিন:',
+      minKb: 'সর্বনিম্ন KB',
+      maxKb: 'সর্বোচ্চ KB',
+      widthPx: 'প্রস্থ (Width px)',
+      heightPx: 'উচ্চতা (Height px)',
+      brightness: 'উজ্জ্বলতা',
+      contrast: 'কনট্রাস্ট',
+      fitMode: 'ক্রপ / ফিট মোড',
+      fitCover: 'স্মার্ট ক্রপ (ফ্রেম পূরণ)',
+      fitContain: 'সম্পূর্ণ ছবি (সাদা ব্যাকগ্রাউন্ড)',
+      format: 'ফরম্যাট',
+      sendToStamp: 'নাম-তারিখ স্ট্যাম্পে পাঠান →',
+      liveResult: 'লাইভ প্রিভিউ ও সাইজ',
+      waitingUpload: 'ছবির অপেক্ষায়',
+      photoEmpty: 'বামদিকে একটি ছবি আপলোড করুন অথবা “স্যাম্পল ছবি দেখুন”-এ ট্যাপ করুন।',
+      origSize: 'আসল সাইজ',
+      newSize: 'নতুন সাইজ',
+      quality: 'কোয়ালিটি',
+      downloadPhoto: 'রেডি ফটো ডাউনলোড করুন',
+      s1Title: '২. সিগনেচার আপলোড বা আঁকুন',
+      uploadSig: 'সইয়ের ছবি আপলোড করুন',
+      uploadSigSub: 'খাতায় করা সইয়ের পরিষ্কার ছবি তুলুন',
+      orDrawSig: 'অথবা আঙুল/মাউস দিয়ে এখানে সই করুন',
+      clear: 'মুছুন',
+      useDrawing: 'ব্যবহার করুন',
+      whitener: 'ব্যাকগ্রাউন্ড সাদা করুন',
+      inkDark: 'কালির গাঢ়ত্ব',
+      cropLR: 'বাম-ডান ক্রপ',
+      cropTB: 'উপর-নিচ ক্রপ',
+      inkColor: 'কালির রঙ',
+      inkOrig: 'আসল রঙ',
+      inkBlack: 'গাঢ় কালো',
+      inkBlue: 'ক্লাসিক নীল',
+      autoClean: '✨ অটো ক্লিন',
+      sigPreview: 'ক্লিন সিগনেচার প্রিভিউ',
+      sigEmpty: 'সিগনেচারের ছবি আপলোড করুন অথবা উপরের প্যাডে সই করে “ব্যবহার করুন” চাপুন।',
+      dims: 'সাইজ (px)',
+      downloadSig: 'ক্লিন সিগনেচার ডাউনলোড করুন',
+      t1Title: '৩. ছবির ওপর নাম ও তারিখ',
+      useFromPhoto: 'ফটো ট্যাবের ছবি নিন',
+      uploadStampPhoto: 'নতুন ছবি আপলোড করুন বা ট্যাব ১-এর ছবি ব্যবহার করুন',
+      candName: 'প্রার্থীর নাম (Name)',
+      photoDate: 'ছবির তারিখ (DOP)',
+      today: 'আজকের তারিখ',
+      datePrefix: 'তারিখের লেবেল',
+      barPos: 'পজিশন',
+      posBottom: 'ছবির নিচে (জনপ্রিয়)',
+      posTop: 'ছবির উপরে',
+      barTheme: 'ব্যাকগ্রাউন্ড রঙ',
+      fontSize: 'লেখার সাইজ',
+      stampPreview: 'নাম ও তারিখসহ লাইভ প্রিভিউ',
+      stampEmpty: 'ফটো ট্যাব থেকে ছবি আনুন বা এখানে নতুন ছবি আপলোড করুন।',
+      downloadStamp: 'নাম-তারিখসহ ছবি ডাউনলোড করুন',
+      d1Title: '৪. একাধিক ছবি জুড়ে PDF',
+      clearAll: 'সব মুছুন',
+      uploadPdfImgs: 'এক বা একাধিক ডকুমেন্ট ছবি যোগ করুন',
+      uploadPdfSub: 'মার্কশিট, আইডি কার্ড, সার্টিফিকেট (JPG/PNG)',
+      pdfEmptyList: 'এখনো কোনো ছবি যোগ করা হয়নি। উপরে ট্যাপ করে একাধিক ছবি সিলেক্ট করুন।',
+      pdfSettings: 'PDF সেটিংস ও টার্গেট সাইজ',
+      pdfTargetLabel: 'টার্গেট PDF সাইজ:',
+      customMaxKb: 'সর্বোচ্চ KB (Custom)',
+      pageSize: 'পেজ সাইজ',
+      margin: 'মার্জিন',
+      pdfFileName: 'ফাইলের নাম',
+      totalPages: 'মোট পেজ',
+      pdfFinalSize: 'PDF সাইজ',
+      buildDownloadPdf: 'PDF তৈরি ও ডাউনলোড করুন',
+      pdfHint: '💡 টিপ: ইমেজগুলো স্বয়ংক্রিয়ভাবে অপ্টিমাইজ হয়ে টার্গেট KB-এর নিচে PDF হিসেবে সেভ হবে। সম্পূর্ণ প্রসেস আপনার ডিভাইসেই হয়।',
+      guideModalTitle: '📖 DocuReady ব্যবহারবিধি'
+    },
+    en: {
+      brandTag: '100% Private • Offline Form Tool',
+      guideAudio: 'Audio Guide',
+      shareBtn: 'Share',
+      kpiUpload: 'Server Upload',
+      kpiExact: 'Exact Photo & Sign',
+      kpiTools: 'All-in-One Studio',
+      kpiPdf: 'Multi-Page PDF',
+      howToUse: 'Guide',
+      audioBarTitle: '🎧 DocuReady Complete Bengali Audio Guide',
+      heroKicker: 'Zero Server Upload • 100% Client-Side',
+      heroTitle: 'Exam & Job Form Photo, Signature & PDF — Ready in One Click',
+      heroDesc: 'Compress photos to exact 20–50 KB presets (SSC, UPSC, WBPSC, RRB, Banking), whiten signatures, add Name & Date stamps, and merge multiple images into a 100–200 KB PDF.',
+      tabPhoto: 'Photo Resizer',
+      tabSig: 'Signature Studio',
+      tabSigSub: 'Crop & Clean',
+      tabStamp: 'Name & Date',
+      tabStampSub: 'Live Stamp',
+      tabPdf: 'Images to PDF',
+      mPhoto: 'Photo',
+      mSig: 'Sign',
+      mStamp: 'Stamp',
+      p1Title: '1. Upload Photo & Exam Preset',
+      trySample: 'Try Sample Photo',
+      uploadPhoto: 'Select a photo or drop it here',
+      examPresets: 'Choose an exam preset:',
+      minKb: 'Min KB',
+      maxKb: 'Max KB',
+      widthPx: 'Width (px)',
+      heightPx: 'Height (px)',
+      brightness: 'Brightness',
+      contrast: 'Contrast',
+      fitMode: 'Crop / Fit Mode',
+      fitCover: 'Smart Crop (Fill Frame)',
+      fitContain: 'Fit Whole Photo (White BG)',
+      format: 'Format',
+      sendToStamp: 'Send to Name & Date →',
+      liveResult: 'Live Preview & Size',
+      waitingUpload: 'Waiting for image',
+      photoEmpty: 'Upload a photo on the left or tap “Try Sample Photo”.',
+      origSize: 'Original',
+      newSize: 'Output',
+      quality: 'Quality',
+      downloadPhoto: 'Download Ready Photo',
+      s1Title: '2. Upload or Draw Signature',
+      uploadSig: 'Upload signature photo',
+      uploadSigSub: 'Take a clear photo of your signature on paper',
+      orDrawSig: 'Or draw your signature right here',
+      clear: 'Clear',
+      useDrawing: 'Use Drawing',
+      whitener: 'Background Whitener',
+      inkDark: 'Ink Darkness',
+      cropLR: 'Left-Right Crop',
+      cropTB: 'Top-Bottom Crop',
+      inkColor: 'Ink Color',
+      inkOrig: 'Original',
+      inkBlack: 'Pure Black',
+      inkBlue: 'Classic Blue',
+      autoClean: '✨ Auto Clean',
+      sigPreview: 'Clean Signature Preview',
+      sigEmpty: 'Upload a signature image or draw above and click “Use Drawing”.',
+      dims: 'Size (px)',
+      downloadSig: 'Download Clean Signature',
+      t1Title: '3. Name & Date Stamp on Photo',
+      useFromPhoto: 'Use Photo Tab Image',
+      uploadStampPhoto: 'Upload a new photo or pull from Tab 1',
+      candName: 'Candidate Name',
+      photoDate: 'Date of Photo (DOP)',
+      today: 'Today',
+      datePrefix: 'Date Label',
+      barPos: 'Position',
+      posBottom: 'Bottom of Photo (Recommended)',
+      posTop: 'Top of Photo',
+      barTheme: 'Strip Color',
+      fontSize: 'Font Size',
+      stampPreview: 'Live Stamped Preview',
+      stampEmpty: 'Pull an image from Tab 1 or upload a fresh photo.',
+      downloadStamp: 'Download Stamped Photo',
+      d1Title: '4. Multi-Image to PDF',
+      clearAll: 'Clear All',
+      uploadPdfImgs: 'Add one or more document images',
+      uploadPdfSub: 'Marksheets, ID cards, Certificates (JPG/PNG)',
+      pdfEmptyList: 'No images added yet. Tap above to select multiple images.',
+      pdfSettings: 'PDF Settings & Target Size',
+      pdfTargetLabel: 'Target PDF Size:',
+      customMaxKb: 'Max KB (Custom)',
+      pageSize: 'Page Size',
+      margin: 'Margin',
+      pdfFileName: 'File Name',
+      totalPages: 'Pages',
+      pdfFinalSize: 'PDF Size',
+      buildDownloadPdf: 'Build & Download PDF',
+      pdfHint: '💡 Tip: Images are auto-optimized directly inside your browser to fit under your target KB size.',
+      guideModalTitle: '📖 How to Use DocuReady'
+    }
+  };
+
+  let currentLang = 'bn';
+  function applyLang(lang) {
+    currentLang = lang;
+    $('lang-toggle-btn').textContent = lang === 'bn' ? 'EN' : 'বাংলা';
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const key = el.getAttribute('data-i18n');
+      if (I18N[lang][key]) el.textContent = I18N[lang][key];
+    });
+  }
+  $('lang-toggle-btn').addEventListener('click', () => applyLang(currentLang === 'bn' ? 'en' : 'bn'));
+
+  // ===== AUDIO GUIDE & SPLASH =====
+  const audio = $('guide-audio');
+  const audioBar = $('audio-bar');
+  const hdrAudioBtn = $('hdr-audio-btn');
+  const iconPlay = $('audio-icon-play');
+  const iconPause = $('audio-icon-pause');
+  const seekBar = $('audio-seek');
+  const timeLabel = $('audio-time-label');
+
+  function syncAudioUI() {
+    const playing = !audio.paused && !audio.ended;
+    hdrAudioBtn.classList.toggle('playing', playing);
+    iconPlay.style.display = playing ? 'none' : 'block';
+    iconPause.style.display = playing ? 'block' : 'none';
+  }
+
+  function startGuideAudio() {
+    audioBar.classList.add('open');
+    const p = audio.play();
+    if (p && p.catch) {
+      p.catch(() => showToast('অডিও শুনতে উপরের Play বাটনে ট্যাপ করুন'));
+    }
+    syncAudioUI();
+  }
+
+  function closeSplash() {
+    $('splash-overlay').classList.add('hidden');
+    const sv = $('splash-video');
+    if (sv && sv.pause) sv.pause();
+    const hv = $('hero-video');
+    if (hv && hv.play) hv.play().catch(() => {});
+  }
+  $('btn-enter-audio').addEventListener('click', () => {
+    closeSplash();
+    startGuideAudio();
+  });
+  $('btn-enter-silent').addEventListener('click', () => {
+    closeSplash();
+  });
+  const heroVid = $('hero-video');
+  const heroMuteBtn = $('hero-vid-mute');
+  if (heroVid && heroMuteBtn) {
+    heroMuteBtn.addEventListener('click', () => {
+      heroVid.muted = !heroVid.muted;
+      heroMuteBtn.textContent = heroVid.muted ? '🔇' : '🔊';
+      if (heroVid.paused) heroVid.play().catch(() => {});
+    });
+  }
+
+  hdrAudioBtn.addEventListener('click', () => {
+    audioBar.classList.add('open');
+    if (audio.paused) startGuideAudio();
+    else { audio.pause(); syncAudioUI(); }
+  });
+
+  $('audio-play-toggle').addEventListener('click', () => {
+    if (audio.paused) startGuideAudio();
+    else { audio.pause(); syncAudioUI(); }
+  });
+  $('audio-bar-close').addEventListener('click', () => {
+    audio.pause();
+    audioBar.classList.remove('open');
+    syncAudioUI();
+  });
+
+  audio.addEventListener('play', syncAudioUI);
+  audio.addEventListener('pause', syncAudioUI);
+  audio.addEventListener('ended', syncAudioUI);
+  audio.addEventListener('timeupdate', () => {
+    if (isFinite(audio.duration) && audio.duration > 0) {
+      seekBar.value = (audio.currentTime / audio.duration) * 100;
+      timeLabel.textContent = formatTime(audio.currentTime) + ' / ' + formatTime(audio.duration);
+    }
+  });
+  seekBar.addEventListener('input', () => {
+    if (isFinite(audio.duration) && audio.duration > 0) {
+      audio.currentTime = (Number(seekBar.value) / 100) * audio.duration;
+    }
+  });
+
+  // Guide Modal
+  $('hdr-guide-btn').addEventListener('click', () => $('guide-modal').classList.add('open'));
+  $('guide-modal-close').addEventListener('click', () => $('guide-modal').classList.remove('open'));
+  $('guide-modal').addEventListener('click', (e) => {
+    if (e.target === $('guide-modal')) $('guide-modal').classList.remove('open');
+  });
+  $('guide-modal-play-audio').addEventListener('click', () => {
+    $('guide-modal').classList.remove('open');
+    startGuideAudio();
+  });
+
+  // ===== TAB SWITCHING =====
+  function switchTab(tab) {
+    document.querySelectorAll('.tool-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+    document.querySelectorAll('.mnav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+    document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === 'panel-' + tab));
+    if (tab === 'stamp' && !stampState.img && photoState.img) {
+      stampState.img = photoState.img;
+      renderStamp();
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  document.querySelectorAll('[data-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  // Drag & drop visual cues
+  document.querySelectorAll('.dropzone').forEach((dz) => {
+    ['dragenter', 'dragover'].forEach((ev) => dz.addEventListener(ev, (e) => {
+      e.preventDefault();
+      dz.classList.add('dragover');
+    }));
+    ['dragleave', 'drop'].forEach((ev) => dz.addEventListener(ev, () => dz.classList.remove('dragover')));
+  });
+
+  // ===== TOOL 1: PHOTO RESIZER =====
+  const PHOTO_PRESETS = {
+    ssc: { min: 20, max: 50, w: 350, h: 450, label: 'ssc' },
+    wbpsc: { min: 20, max: 50, w: 200, h: 230, label: 'wbpsc' },
+    upsc: { min: 20, max: 300, w: 550, h: 550, label: 'upsc' },
+    rrb: { min: 20, max: 50, w: 350, h: 450, label: 'rrb' },
+    ibps: { min: 20, max: 50, w: 200, h: 230, label: 'ibps' },
+    neet: { min: 10, max: 200, w: 350, h: 450, label: 'neet' },
+    passport: { min: 20, max: 100, w: 413, h: 531, label: 'passport' }
+  };
+
+  const photoState = {
+    img: null,
+    origSize: 0,
+    preset: 'ssc',
+    rotation: 0,
+    flipX: false,
+    outBlob: null,
+    previewUrl: null
+  };
+
+  async function renderPhoto() {
+    if (!photoState.img) return;
+    const minKB = Math.max(5, Number($('photo-min-kb').value) || 20);
+    const maxKB = Math.max(minKB, Number($('photo-max-kb').value) || 50);
+    const w = Math.max(50, Math.min(2400, Number($('photo-width').value) || 350));
+    const h = Math.max(50, Math.min(2400, Number($('photo-height').value) || 450));
+    const bright = Number($('photo-bright').value) || 100;
+    const contrast = Number($('photo-contrast').value) || 100;
+    const fit = $('photo-fit').value;
+    const mime = $('photo-format').value;
+
+    $('photo-bright-val').textContent = bright + '%';
+    $('photo-contrast-val').textContent = contrast + '%';
+
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, w, h);
+
+    // Draw rotated source into temp canvas first
+    const rot = ((photoState.rotation % 360) + 360) % 360;
+    const srcW = (rot === 90 || rot === 270) ? photoState.img.naturalHeight : photoState.img.naturalWidth;
+    const srcH = (rot === 90 || rot === 270) ? photoState.img.naturalWidth : photoState.img.naturalHeight;
+    const temp = document.createElement('canvas');
+    temp.width = srcW;
+    temp.height = srcH;
+    const tctx = temp.getContext('2d');
+    tctx.save();
+    tctx.translate(srcW / 2, srcH / 2);
+    tctx.rotate((rot * Math.PI) / 180);
+    if (photoState.flipX) tctx.scale(-1, 1);
+    tctx.filter = `brightness(${bright}%) contrast(${contrast}%)`;
+    tctx.drawImage(photoState.img, -photoState.img.naturalWidth / 2, -photoState.img.naturalHeight / 2);
+    tctx.restore();
+
+    // Fit or Cover
+    const srcRatio = srcW / srcH;
+    const dstRatio = w / h;
+    if (fit === 'cover') {
+      let sx = 0, sy = 0, sw = srcW, sh = srcH;
+      if (srcRatio > dstRatio) {
+        sw = srcH * dstRatio;
+        sx = (srcW - sw) / 2;
+      } else {
+        sh = srcW / dstRatio;
+        sy = (srcH - sh) / 2;
+      }
+      ctx.drawImage(temp, sx, sy, sw, sh, 0, 0, w, h);
+    } else {
+      let dw = w, dh = h, dx = 0, dy = 0;
+      if (srcRatio > dstRatio) {
+        dh = w / srcRatio;
+        dy = (h - dh) / 2;
+      } else {
+        dw = h * srcRatio;
+        dx = (w - dw) / 2;
+      }
+      ctx.drawImage(temp, dx, dy, dw, dh);
+    }
+
+    const res = await compressCanvasToRange(canvas, mime, minKB, maxKB);
+    if (!res.blob) return;
+    photoState.outBlob = res.blob;
+    if (photoState.previewUrl) URL.revokeObjectURL(photoState.previewUrl);
+    photoState.previewUrl = URL.createObjectURL(res.blob);
+
+    $('photo-empty-msg').style.display = 'none';
+    const imgEl = $('photo-preview-img');
+    imgEl.src = photoState.previewUrl;
+    imgEl.style.display = 'block';
+
+    $('photo-orig-kb').textContent = formatKB(photoState.origSize);
+    $('photo-out-kb').textContent = formatKB(res.blob.size);
+    $('photo-out-q').textContent = Math.round(res.quality * 100) + '%';
+
+    const kbNow = res.blob.size / 1024;
+    const badge = $('photo-status-badge');
+    if (kbNow <= maxKB && kbNow >= minKB) {
+      badge.className = 'badge ok';
+      badge.textContent = '✓ Target Matched';
+      $('photo-out-kb').className = 'stat-val ok';
+    } else if (kbNow <= maxKB) {
+      badge.className = 'badge ok';
+      badge.textContent = '✓ Under ' + maxKB + ' KB';
+      $('photo-out-kb').className = 'stat-val ok';
+    } else {
+      badge.className = 'badge warn';
+      badge.textContent = 'Slightly Over Max';
+      $('photo-out-kb').className = 'stat-val warn';
+    }
+    $('photo-download-btn').disabled = false;
+  }
+
+  $('photo-input').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const loaded = await loadImageFromFile(file);
+      photoState.img = loaded.img;
+      photoState.origSize = loaded.size;
+      photoState.rotation = 0;
+      photoState.flipX = false;
+      renderPhoto();
+      showToast('ছবি লোড হয়েছে ও অপ্টিমাইজ করা হয়েছে!');
+    } catch {
+      showToast('সঠিক ইমেজ ফাইল সিলেক্ট করুন');
+    }
+  });
+
+  // Sample passport-style SVG portrait for instant demo
+  $('photo-sample-btn').addEventListener('click', async () => {
+    const c = document.createElement('canvas');
+    c.width = 700; c.height = 900;
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 0, 900);
+    g.addColorStop(0, '#DCEEF8');
+    g.addColorStop(1, '#F2F7FB');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 700, 900);
+    // Shoulders
+    ctx.fillStyle = '#0F766E';
+    ctx.beginPath();
+    ctx.ellipse(350, 860, 250, 240, 0, Math.PI, 0, false);
+    ctx.fill();
+    // Shirt collar
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.moveTo(285, 625); ctx.lineTo(350, 710); ctx.lineTo(415, 625);
+    ctx.closePath(); ctx.fill();
+    // Neck
+    ctx.fillStyle = '#DFB08A';
+    ctx.fillRect(305, 535, 90, 105);
+    // Head
+    ctx.fillStyle = '#E8BE9A';
+    ctx.beginPath();
+    ctx.ellipse(350, 390, 145, 180, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Hair
+    ctx.fillStyle = '#1E293B';
+    ctx.beginPath();
+    ctx.ellipse(350, 285, 152, 118, 0, Math.PI, 0, false);
+    ctx.fill();
+    // Eyes
+    ctx.fillStyle = '#1E293B';
+    ctx.beginPath(); ctx.arc(295, 385, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(405, 385, 13, 0, Math.PI * 2); ctx.fill();
+    // Brows
+    ctx.lineWidth = 8; ctx.strokeStyle = '#1E293B'; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(268, 354); ctx.quadraticCurveTo(295, 342, 322, 354); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(378, 354); ctx.quadraticCurveTo(405, 342, 432, 354); ctx.stroke();
+    // Smile
+    ctx.strokeStyle = '#9C5C48'; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.arc(350, 445, 42, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke();
+    // Subtle badge
+    ctx.fillStyle = 'rgba(15,118,110,0.85)';
+    ctx.fillRect(20, 20, 175, 42);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillText('SAMPLE PHOTO', 32, 48);
+
+    const blob = await canvasToBlob(c, 'image/jpeg', 0.96);
+    const url = URL.createObjectURL(blob);
+    photoState.img = await loadImageFromUrl(url);
+    photoState.origSize = blob.size;
+    photoState.rotation = 0;
+    photoState.flipX = false;
+    renderPhoto();
+    showToast('স্যাম্পল ছবি লোড হয়েছে — এখন প্রিসেট বদলে টেস্ট করুন!');
+  });
+
+  $('photo-presets').addEventListener('click', (e) => {
+    const chip = e.target.closest('.preset-chip');
+    if (!chip) return;
+    document.querySelectorAll('#photo-presets .preset-chip').forEach((c) => c.classList.remove('active'));
+    chip.classList.add('active');
+    const p = PHOTO_PRESETS[chip.dataset.preset];
+    if (!p) return;
+    photoState.preset = p.label;
+    $('photo-min-kb').value = p.min;
+    $('photo-max-kb').value = p.max;
+    $('photo-width').value = p.w;
+    $('photo-height').value = p.h;
+    renderPhoto();
+  });
+
+  ['photo-min-kb', 'photo-max-kb', 'photo-width', 'photo-height', 'photo-bright', 'photo-contrast', 'photo-fit', 'photo-format']
+    .forEach((id) => $(id).addEventListener('input', renderPhoto));
+
+  $('photo-rotate-btn').addEventListener('click', () => { photoState.rotation += 90; renderPhoto(); });
+  $('photo-flip-btn').addEventListener('click', () => { photoState.flipX = !photoState.flipX; renderPhoto(); });
+  $('photo-to-stamp-btn').addEventListener('click', () => {
+    if (!photoState.img) { showToast('আগে একটি ছবি আপলোড করুন'); return; }
+    stampState.img = photoState.img;
+    switchTab('stamp');
+    renderStamp();
+  });
+  $('photo-download-btn').addEventListener('click', () => {
+    if (!photoState.outBlob) return;
+    const ext = $('photo-format').value === 'image/webp' ? 'webp' : 'jpg';
+    downloadBlob(photoState.outBlob, `docuready_${photoState.preset}_photo.${ext}`);
+    showToast('ফটো সফলভাবে ডাউনলোড হয়েছে! ✓');
+  });
+
+  // ===== TOOL 2: SIGNATURE STUDIO =====
+  const sigState = { img: null, rotation: 0, outBlob: null, previewUrl: null };
+  const sigPad = $('sig-draw-canvas');
+  const sigPadCtx = sigPad.getContext('2d');
+  let drawing = false, lastX = 0, lastY = 0;
+
+  function clearSigPad() {
+    sigPadCtx.fillStyle = '#FFFFFF';
+    sigPadCtx.fillRect(0, 0, sigPad.width, sigPad.height);
+  }
+  clearSigPad();
+
+  function getPadPos(e) {
+    const r = sigPad.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+      x: ((clientX - r.left) / r.width) * sigPad.width,
+      y: ((clientY - r.top) / r.height) * sigPad.height
+    };
+  }
+  function startDraw(e) {
+    e.preventDefault();
+    drawing = true;
+    const p = getPadPos(e);
+    lastX = p.x; lastY = p.y;
+  }
+  function moveDraw(e) {
+    if (!drawing) return;
+    e.preventDefault();
+    const p = getPadPos(e);
+    sigPadCtx.strokeStyle = '#111827';
+    sigPadCtx.lineWidth = 4.2;
+    sigPadCtx.lineCap = 'round';
+    sigPadCtx.lineJoin = 'round';
+    sigPadCtx.beginPath();
+    sigPadCtx.moveTo(lastX, lastY);
+    sigPadCtx.lineTo(p.x, p.y);
+    sigPadCtx.stroke();
+    lastX = p.x; lastY = p.y;
+  }
+  function endDraw() { drawing = false; }
+
+  sigPad.addEventListener('mousedown', startDraw);
+  sigPad.addEventListener('mousemove', moveDraw);
+  window.addEventListener('mouseup', endDraw);
+  sigPad.addEventListener('touchstart', startDraw, { passive: false });
+  sigPad.addEventListener('touchmove', moveDraw, { passive: false });
+  sigPad.addEventListener('touchend', endDraw);
+
+  $('sig-pad-clear').addEventListener('click', clearSigPad);
+  $('sig-pad-use').addEventListener('click', async () => {
+    const url = sigPad.toDataURL('image/png');
+    sigState.img = await loadImageFromUrl(url);
+    sigState.rotation = 0;
+    renderSignature();
+    showToast('আপনার সই লোড হয়েছে!');
+  });
+
+  $('sig-input').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const loaded = await loadImageFromFile(file);
+      sigState.img = loaded.img;
+      sigState.rotation = 0;
+      renderSignature();
+      showToast('সিগনেচার লোড হয়েছে!');
+    } catch {
+      showToast('সঠিক ইমেজ ফাইল সিলেক্ট করুন');
+    }
+  });
+
+  async function renderSignature() {
+    if (!sigState.img) return;
+    const whiteLvl = Number($('sig-white').value) || 0;
+    const darkLvl = Number($('sig-dark').value) || 100;
+    const cropX = Number($('sig-crop-x').value) || 0;
+    const cropY = Number($('sig-crop-y').value) || 0;
+    const inkColor = $('sig-ink-color').value;
+    const minKB = Math.max(2, Number($('sig-min-kb').value) || 10);
+    const maxKB = Math.max(minKB, Number($('sig-max-kb').value) || 20);
+
+    $('sig-white-val').textContent = whiteLvl + '%';
+    $('sig-dark-val').textContent = darkLvl + '%';
+    $('sig-crop-x-val').textContent = cropX + '%';
+    $('sig-crop-y-val').textContent = cropY + '%';
+
+    const rot = ((sigState.rotation % 360) + 360) % 360;
+    const rw = (rot === 90 || rot === 270) ? sigState.img.naturalHeight : sigState.img.naturalWidth;
+    const rh = (rot === 90 || rot === 270) ? sigState.img.naturalWidth : sigState.img.naturalHeight;
+    const tmp = document.createElement('canvas');
+    tmp.width = rw; tmp.height = rh;
+    const tctx = tmp.getContext('2d');
+    tctx.fillStyle = '#FFFFFF';
+    tctx.fillRect(0, 0, rw, rh);
+    tctx.translate(rw / 2, rh / 2);
+    tctx.rotate((rot * Math.PI) / 180);
+    tctx.drawImage(sigState.img, -sigState.img.naturalWidth / 2, -sigState.img.naturalHeight / 2);
+
+    const sx = Math.round((cropX / 100) * rw);
+    const sy = Math.round((cropY / 100) * rh);
+    const sw = Math.max(40, rw - sx * 2);
+    const sh = Math.max(24, rh - sy * 2);
+
+    const outW = 420;
+    const outH = Math.max(90, Math.min(240, Math.round((outW * sh) / sw)));
+    const canvas = document.createElement('canvas');
+    canvas.width = outW; canvas.height = outH;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, outW, outH);
+    ctx.drawImage(tmp, sx, sy, sw, sh, 0, 0, outW, outH);
+
+    // Background Whitener + Ink Enhancer pixel pass
+    const imgData = ctx.getImageData(0, 0, outW, outH);
+    const d = imgData.data;
+    const threshold = 245 - whiteLvl * 1.45;
+    const darkFactor = darkLvl / 100;
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i], g = d[i + 1], b = d[i + 2];
+      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+      if (lum > threshold) {
+        d[i] = 255; d[i + 1] = 255; d[i + 2] = 255;
+      } else {
+        const shade = Math.max(0, Math.min(255, Math.round(lum / darkFactor)));
+        if (inkColor === 'black') {
+          d[i] = shade; d[i + 1] = shade; d[i + 2] = shade;
+        } else if (inkColor === 'blue') {
+          d[i] = Math.round(shade * 0.25);
+          d[i + 1] = Math.round(shade * 0.42);
+          d[i + 2] = Math.min(255, Math.round(shade * 0.75 + 110));
+        } else {
+          d[i] = Math.max(0, Math.min(255, Math.round(r / darkFactor)));
+          d[i + 1] = Math.max(0, Math.min(255, Math.round(g / darkFactor)));
+          d[i + 2] = Math.max(0, Math.min(255, Math.round(b / darkFactor)));
+        }
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+
+    const res = await compressCanvasToRange(canvas, 'image/jpeg', minKB, maxKB);
+    if (!res.blob) return;
+    sigState.outBlob = res.blob;
+    if (sigState.previewUrl) URL.revokeObjectURL(sigState.previewUrl);
+    sigState.previewUrl = URL.createObjectURL(res.blob);
+
+    $('sig-empty-msg').style.display = 'none';
+    const imgEl = $('sig-preview-img');
+    imgEl.src = sigState.previewUrl;
+    imgEl.style.display = 'block';
+
+    $('sig-out-dim').textContent = outW + '×' + outH;
+    $('sig-out-kb').textContent = formatKB(res.blob.size);
+    $('sig-out-q').textContent = Math.round(res.quality * 100) + '%';
+
+    const badge = $('sig-status-badge');
+    badge.className = res.blob.size / 1024 <= maxKB ? 'badge ok' : 'badge warn';
+    badge.textContent = res.blob.size / 1024 <= maxKB ? '✓ Ready (' + maxKB + ' KB)' : 'Adjust Size';
+    $('sig-download-btn').disabled = false;
+  }
+
+  $('sig-presets').addEventListener('click', (e) => {
+    const chip = e.target.closest('.preset-chip');
+    if (!chip) return;
+    document.querySelectorAll('#sig-presets .preset-chip').forEach((c) => c.classList.remove('active'));
+    chip.classList.add('active');
+    const map = { std: [10, 20], upsc: [10, 30], wide: [20, 50] };
+    const [mn, mx] = map[chip.dataset.spreset] || [10, 20];
+    $('sig-min-kb').value = mn;
+    $('sig-max-kb').value = mx;
+    renderSignature();
+  });
+
+  ['sig-white', 'sig-dark', 'sig-crop-x', 'sig-crop-y', 'sig-ink-color', 'sig-min-kb', 'sig-max-kb']
+    .forEach((id) => $(id).addEventListener('input', renderSignature));
+
+  $('sig-rotate-btn').addEventListener('click', () => { sigState.rotation += 90; renderSignature(); });
+  $('sig-auto-clean-btn').addEventListener('click', () => {
+    $('sig-white').value = 55;
+    $('sig-dark').value = 145;
+    $('sig-ink-color').value = 'black';
+    renderSignature();
+    showToast('অটো-ক্লিন অ্যাপ্লাই হয়েছে ✨');
+  });
+  $('sig-download-btn').addEventListener('click', () => {
+    if (!sigState.outBlob) return;
+    downloadBlob(sigState.outBlob, 'docuready_signature.jpg');
+    showToast('সিগনেচার ডাউনলোড হয়েছে! ✓');
+  });
+
+  // ===== TOOL 3: NAME & DATE STAMP =====
+  const stampState = { img: null, outBlob: null, previewUrl: null };
+  function setTodayDate() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    $('stamp-date').value = `${y}-${m}-${day}`;
+  }
+  setTodayDate();
+  $('stamp-today-btn').addEventListener('click', () => { setTodayDate(); renderStamp(); });
+
+  $('stamp-use-photo-btn').addEventListener('click', () => {
+    if (!photoState.img) { showToast('ফটো ট্যাবে এখনো কোনো ছবি নেই'); return; }
+    stampState.img = photoState.img;
+    renderStamp();
+    showToast('ফটো ট্যাবের ছবি আনা হয়েছে!');
+  });
+
+  $('stamp-input').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const loaded = await loadImageFromFile(file);
+      stampState.img = loaded.img;
+      renderStamp();
+      showToast('ছবি লোড হয়েছে!');
+    } catch {
+      showToast('সঠিক ইমেজ ফাইল সিলেক্ট করুন');
+    }
+  });
+
+  function formatDisplayDate(iso) {
+    if (!iso) return '';
+    const [y, m, d] = iso.split('-');
+    return `${d}/${m}/${y}`;
+  }
+
+  async function renderStamp() {
+    if (!stampState.img) return;
+    const nameText = $('stamp-name').value.trim();
+    const dateIso = $('stamp-date').value;
+    const prefix = $('stamp-prefix').value;
+    const pos = $('stamp-pos').value;
+    const theme = $('stamp-theme').value;
+    const fontSize = Number($('stamp-font-size').value) || 18;
+    const maxKB = Math.max(15, Number($('stamp-max-kb').value) || 50);
+
+    $('stamp-font-val').textContent = fontSize + 'px';
+
+    const w = 350, h = 450;
+    const lines = [];
+    if (nameText) lines.push(nameText.toUpperCase());
+    if (dateIso) lines.push(prefix + formatDisplayDate(dateIso));
+    const barH = lines.length ? Math.round(lines.length * (fontSize + 9) + 14) : 0;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, w, h);
+
+    // Smart cover photo inside remaining area
+    const photoY = pos === 'top' ? barH : 0;
+    const photoH = h - barH;
+    const srcRatio = stampState.img.naturalWidth / stampState.img.naturalHeight;
+    const dstRatio = w / photoH;
+    let sx = 0, sy = 0, sw = stampState.img.naturalWidth, sh = stampState.img.naturalHeight;
+    if (srcRatio > dstRatio) {
+      sw = stampState.img.naturalHeight * dstRatio;
+      sx = (stampState.img.naturalWidth - sw) / 2;
+    } else {
+      sh = stampState.img.naturalWidth / dstRatio;
+      sy = (stampState.img.naturalHeight - sh) / 2;
+    }
+    ctx.drawImage(stampState.img, sx, sy, sw, sh, 0, photoY, w, photoH);
+
+    // Draw strip
+    if (barH > 0) {
+      const stripY = pos === 'top' ? 0 : h - barH;
+      const bgMap = { white: '#FFFFFF', cream: '#FEF9EC', dark: '#111827' };
+      const fgMap = { white: '#111827', cream: '#111827', dark: '#FFFFFF' };
+      ctx.fillStyle = bgMap[theme] || '#FFFFFF';
+      ctx.fillRect(0, stripY, w, barH);
+      ctx.strokeStyle = theme === 'dark' ? '#374151' : '#CBD5E1';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(0.5, stripY + 0.5, w - 1, barH - 1);
+
+      ctx.fillStyle = fgMap[theme] || '#111827';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `700 ${fontSize}px Inter, system-ui, sans-serif`;
+      lines.forEach((line, idx) => {
+        const ly = stripY + 12 + idx * (fontSize + 9) + fontSize / 2;
+        ctx.fillText(line, w / 2, ly, w - 16);
+      });
+    }
+
+    const res = await compressCanvasToRange(canvas, 'image/jpeg', 15, maxKB);
+    if (!res.blob) return;
+    stampState.outBlob = res.blob;
+    if (stampState.previewUrl) URL.revokeObjectURL(stampState.previewUrl);
+    stampState.previewUrl = URL.createObjectURL(res.blob);
+
+    $('stamp-empty-msg').style.display = 'none';
+    const imgEl = $('stamp-preview-img');
+    imgEl.src = stampState.previewUrl;
+    imgEl.style.display = 'block';
+
+    $('stamp-out-dim').textContent = w + '×' + h;
+    $('stamp-out-kb').textContent = formatKB(res.blob.size);
+    $('stamp-out-q').textContent = Math.round(res.quality * 100) + '%';
+    const badge = $('stamp-status-badge');
+    badge.className = 'badge ok';
+    badge.textContent = '✓ Ready';
+    $('stamp-download-btn').disabled = false;
+  }
+
+  ['stamp-name', 'stamp-date', 'stamp-prefix', 'stamp-pos', 'stamp-theme', 'stamp-font-size', 'stamp-max-kb']
+    .forEach((id) => $(id).addEventListener('input', renderStamp));
+
+  $('stamp-download-btn').addEventListener('click', () => {
+    if (!stampState.outBlob) return;
+    downloadBlob(stampState.outBlob, 'docuready_named_photo.jpg');
+    showToast('নাম-তারিখসহ ছবি ডাউনলোড হয়েছে! ✓');
+  });
+
+  // ===== TOOL 4: PURE-JS MULTI-IMAGE TO PDF BUILDER =====
+  const pdfPages = [];
+
+  function renderPdfList() {
+    const list = $('pdf-page-list');
+    $('pdf-stat-pages').textContent = pdfPages.length;
+    $('pdf-status-badge').textContent = pdfPages.length + (pdfPages.length === 1 ? ' Page' : ' Pages');
+    $('pdf-generate-btn').disabled = pdfPages.length === 0;
+
+    if (pdfPages.length === 0) {
+      list.innerHTML = `<div style="text-align:center;color:var(--ink-muted);font-size:0.82rem;padding:18px 8px;">${I18N[currentLang].pdfEmptyList}</div>`;
+      $('pdf-stat-size').textContent = '—';
+      $('pdf-stat-q').textContent = '—';
+      return;
+    }
+
+    list.innerHTML = pdfPages.map((p, idx) => `
+      <div class="pdf-item" data-idx="${idx}">
+        <img class="pdf-thumb" src="${p.dataUrl}" alt="${p.name}" style="transform:rotate(${p.rotation}deg);" />
+        <div class="pdf-info">
+          <div class="pdf-name">${idx + 1}. ${p.name}</div>
+          <div class="pdf-meta">${p.img.naturalWidth}×${p.img.naturalHeight} px • ${formatKB(p.size)}</div>
+        </div>
+        <div class="pdf-actions">
+          <button class="mini-ico-btn" data-act="up" data-idx="${idx}" title="Move Up" ${idx === 0 ? 'disabled' : ''}>▲</button>
+          <button class="mini-ico-btn" data-act="down" data-idx="${idx}" title="Move Down" ${idx === pdfPages.length - 1 ? 'disabled' : ''}>▼</button>
+          <button class="mini-ico-btn" data-act="rot" data-idx="${idx}" title="Rotate">↻</button>
+          <button class="mini-ico-btn del" data-act="del" data-idx="${idx}" title="Remove">✕</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  $('pdf-page-list').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const idx = Number(btn.dataset.idx);
+    const act = btn.dataset.act;
+    if (act === 'up' && idx > 0) {
+      [pdfPages[idx - 1], pdfPages[idx]] = [pdfPages[idx], pdfPages[idx - 1]];
+    } else if (act === 'down' && idx < pdfPages.length - 1) {
+      [pdfPages[idx + 1], pdfPages[idx]] = [pdfPages[idx], pdfPages[idx + 1]];
+    } else if (act === 'rot') {
+      pdfPages[idx].rotation = (pdfPages[idx].rotation + 90) % 360;
+    } else if (act === 'del') {
+      pdfPages.splice(idx, 1);
+    }
+    renderPdfList();
+  });
+
+  $('pdf-input').addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    for (const f of files) {
+      try {
+        const loaded = await loadImageFromFile(f);
+        pdfPages.push({ ...loaded, rotation: 0 });
+      } catch { /* skip invalid */ }
+    }
+    e.target.value = '';
+    renderPdfList();
+    showToast(`${files.length}টি ছবি যোগ করা হয়েছে!`);
+  });
+
+  $('pdf-clear-btn').addEventListener('click', () => {
+    pdfPages.length = 0;
+    renderPdfList();
+  });
+
+  $('pdf-presets').addEventListener('click', (e) => {
+    const chip = e.target.closest('.preset-chip');
+    if (!chip) return;
+    document.querySelectorAll('#pdf-presets .preset-chip').forEach((c) => c.classList.remove('active'));
+    chip.classList.add('active');
+    $('pdf-max-kb').value = chip.dataset.pkb;
+  });
+
+  // Build pure binary PDF 1.4 containing JPEG XObjects (zero external dependencies)
+  function buildPdfBlob(jpegs, pageSizeMode, marginPt) {
+    // jpegs: [{ bytes: Uint8Array, imgW, imgH }]
+    const encoder = new TextEncoder();
+    const parts = [];
+    const offsets = [0];
+    let byteLen = 0;
+
+    function pushStr(s) {
+      const b = encoder.encode(s);
+      parts.push(b);
+      byteLen += b.length;
+    }
+    function pushBytes(b) {
+      parts.push(b);
+      byteLen += b.length;
+    }
+    function startObj(id) {
+      offsets[id] = byteLen;
+      pushStr(`${id} 0 obj\n`);
+    }
+    function endObj() {
+      pushStr(`\nendobj\n`);
+    }
+
+    pushStr('%PDF-1.4\n%\xFF\xFF\xFF\xFF\n');
+    const n = jpegs.length;
+    // Object numbering:
+    // 1 = Catalog, 2 = Pages
+    // For each page i (0..n-1): imgObj = 3 + i*3, contentObj = 4 + i*3, pageObj = 5 + i*3
+    const pageObjIds = [];
+    for (let i = 0; i < n; i++) pageObjIds.push(5 + i * 3);
+
+    startObj(1);
+    pushStr(`<< /Type /Catalog /Pages 2 0 R >>`);
+    endObj();
+
+    startObj(2);
+    pushStr(`<< /Type /Pages /Count ${n} /Kids [ ${pageObjIds.map((id) => id + ' 0 R').join(' ')} ] >>`);
+    endObj();
+
+    for (let i = 0; i < n; i++) {
+      const item = jpegs[i];
+      const imgId = 3 + i * 3;
+      const contentId = 4 + i * 3;
+      const pageId = 5 + i * 3;
+
+      let pw = 595.28, ph = 841.89; // A4 portrait in pt
+      if (pageSizeMode === 'a4-landscape') {
+        pw = 841.89; ph = 595.28;
+      } else if (pageSizeMode === 'fit') {
+        const scale = 595.28 / item.imgW;
+        pw = 595.28;
+        ph = Math.max(100, item.imgH * scale);
+      }
+
+      const m = pageSizeMode === 'fit' ? 0 : marginPt;
+      const availW = Math.max(50, pw - m * 2);
+      const availH = Math.max(50, ph - m * 2);
+      const ratio = item.imgW / item.imgH;
+      let drawW = availW, drawH = availW / ratio;
+      if (drawH > availH) {
+        drawH = availH;
+        drawW = availH * ratio;
+      }
+      const x = (pw - drawW) / 2;
+      const y = (ph - drawH) / 2;
+
+      startObj(imgId);
+      pushStr(`<< /Type /XObject /Subtype /Image /Width ${item.imgW} /Height ${item.imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${item.bytes.length} >>\nstream\n`);
+      pushBytes(item.bytes);
+      pushStr(`\nendstream`);
+      endObj();
+
+      const streamCmd = `q\n${drawW.toFixed(2)} 0 0 ${drawH.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm\n/Im${i} Do\nQ\n`;
+      startObj(contentId);
+      pushStr(`<< /Length ${streamCmd.length} >>\nstream\n${streamCmd}endstream`);
+      endObj();
+
+      startObj(pageId);
+      pushStr(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw.toFixed(2)} ${ph.toFixed(2)}] /Resources << /XObject << /Im${i} ${imgId} 0 R >> >> /Contents ${contentId} 0 R >>`);
+      endObj();
+    }
+
+    const totalObjs = 2 + n * 3;
+    const xrefStart = byteLen;
+    pushStr(`xref\n0 ${totalObjs + 1}\n`);
+    pushStr('0000000000 65535 f \n');
+    for (let id = 1; id <= totalObjs; id++) {
+      const off = String(offsets[id] || 0).padStart(10, '0');
+      pushStr(`${off} 00000 n \n`);
+    }
+    pushStr(`trailer\n<< /Size ${totalObjs + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+
+  async function renderPageToJpeg(page, maxDim, quality) {
+    const rot = ((page.rotation % 360) + 360) % 360;
+    const rawW = (rot === 90 || rot === 270) ? page.img.naturalHeight : page.img.naturalWidth;
+    const rawH = (rot === 90 || rot === 270) ? page.img.naturalWidth : page.img.naturalHeight;
+    const scale = Math.min(1, maxDim / Math.max(rawW, rawH));
+    const w = Math.max(80, Math.round(rawW * scale));
+    const h = Math.max(80, Math.round(rawH * scale));
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, w, h);
+    ctx.translate(w / 2, h / 2);
+    ctx.rotate((rot * Math.PI) / 180);
+    const drawW = (rot === 90 || rot === 270) ? h : w;
+    const drawH = (rot === 90 || rot === 270) ? w : h;
+    ctx.drawImage(page.img, -drawW / 2, -drawH / 2, drawW, drawH);
+    const blob = await canvasToBlob(c, 'image/jpeg', quality);
+    const buf = await blob.arrayBuffer();
+    return { bytes: new Uint8Array(buf), imgW: w, imgH: h };
+  }
+
+  $('pdf-generate-btn').addEventListener('click', async () => {
+    if (!pdfPages.length) return;
+    const btn = $('pdf-generate-btn');
+    btn.disabled = true;
+    const origLabel = btn.querySelector('span').textContent;
+    btn.querySelector('span').textContent = 'PDF তৈরি হচ্ছে...';
+
+    try {
+      const targetMaxKB = Math.max(30, Number($('pdf-max-kb').value) || 200);
+      const targetBytes = targetMaxKB * 1024;
+      const pageSizeMode = $('pdf-page-size').value;
+      const marginPt = Number($('pdf-margin').value) || 0;
+      const fname = ($('pdf-filename').value.trim() || 'docuready_documents').replace(/[^a-zA-Z0-9_-]/g, '_');
+
+      const attempts = [
+        { maxDim: 1600, q: 0.85 },
+        { maxDim: 1400, q: 0.72 },
+        { maxDim: 1200, q: 0.60 },
+        { maxDim: 1000, q: 0.48 },
+        { maxDim: 850, q: 0.38 },
+        { maxDim: 700, q: 0.30 },
+        { maxDim: 580, q: 0.24 },
+        { maxDim: 480, q: 0.18 }
+      ];
+
+      let finalBlob = null;
+      let usedQ = 0.85;
+      for (const a of attempts) {
+        const jpegs = [];
+        for (const p of pdfPages) {
+          jpegs.push(await renderPageToJpeg(p, a.maxDim, a.q));
+        }
+        const blob = buildPdfBlob(jpegs, pageSizeMode, marginPt);
+        finalBlob = blob;
+        usedQ = a.q;
+        if (blob.size <= targetBytes) break;
+      }
+
+      if (finalBlob) {
+        $('pdf-stat-size').textContent = formatKB(finalBlob.size);
+        $('pdf-stat-q').textContent = Math.round(usedQ * 100) + '%';
+        $('pdf-status-badge').className = finalBlob.size <= targetBytes ? 'badge ok' : 'badge warn';
+        $('pdf-status-badge').textContent = finalBlob.size <= targetBytes ? `✓ ${formatKB(finalBlob.size)}` : formatKB(finalBlob.size);
+        downloadBlob(finalBlob, fname + '.pdf');
+        showToast(`PDF ডাউনলোড হয়েছে (${formatKB(finalBlob.size)}) ✓`);
+      }
+    } catch (err) {
+      showToast('PDF তৈরিতে সমস্যা হয়েছে — আবার চেষ্টা করুন');
+    } finally {
+      btn.querySelector('span').textContent = origLabel;
+      btn.disabled = pdfPages.length === 0;
+    }
+  });
+
+  // ===== DEVICE VIEWPORT PREVIEW SWITCHER =====
+  const vpLabels = {
+    mobile: 'মোবাইল ভিউ (390px) সক্রিয় 📱',
+    tablet: 'ট্যাবলেট ভিউ (768px) সক্রিয়',
+    desktop: 'কম্পিউটার ফুল ভিউ সক্রিয় 💻'
+  };
+  document.querySelectorAll('#viewport-switcher .vp-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const vp = btn.dataset.vp;
+      document.querySelectorAll('#viewport-switcher .vp-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      document.body.classList.remove('vp-mobile', 'vp-tablet');
+      if (vp === 'mobile') document.body.classList.add('vp-mobile');
+      if (vp === 'tablet') document.body.classList.add('vp-tablet');
+      showToast(vpLabels[vp] || '');
+    });
+  });
+
+  // ===== CODE & INSPECT PROTECTION (Client-side Deterrent) =====
+  document.addEventListener('contextmenu', (e) => {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea') return;
+    e.preventDefault();
+    showToast('🔒 SWS Ready — Right click disabled');
+  });
+  document.addEventListener('keydown', (e) => {
+    const key = (e.key || '').toLowerCase();
+    const ctrlOrMeta = e.ctrlKey || e.metaKey;
+    const isBlocked =
+      e.key === 'F12' ||
+      (ctrlOrMeta && e.shiftKey && (key === 'i' || key === 'j' || key === 'c' || key === 'k')) ||
+      (ctrlOrMeta && (key === 'u' || key === 's'));
+    if (isBlocked) {
+      e.preventDefault();
+      e.stopPropagation();
+      showToast('🔒 Protected by SWS Sovan Web Studio');
+      return false;
+    }
+  });
+
+  // Share button
+  $('hdr-share-btn').addEventListener('click', async () => {
+    const shareData = {
+      title: 'DocuReady — Smart Form Prep Studio',
+      text: 'সরকারি চাকরি ও পরীক্ষার ফটো (20–50 KB), সিগনেচার, নাম-তারিখ আর PDF বানান ১০০% নিরাপদে!',
+      url: window.location.href
+    };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+        return;
+      }
+    } catch (_) {}
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(window.location.href);
+        showToast('অ্যাপের লিঙ্ক কপি হয়েছে! বন্ধুদের শেয়ার করুন 🔗');
+        return;
+      }
+    } catch (_) {}
+    const ta = document.createElement('textarea');
+    ta.value = window.location.href;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (_) {}
+    document.body.removeChild(ta);
+    showToast('অ্যাপের লিঙ্ক কপি হয়েছে! 🔗');
+  });
+
+
+  // ===== DRAGGABLE WHATSAPP FAB =====
+  (function initDraggableWA() {
+    const fab = $('dr-whatsapp-fab');
+    if (!fab) return;
+    let dragging = false, moved = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+    try {
+      const saved = localStorage.getItem('docuready_wa_pos');
+      if (saved) {
+        const pos = JSON.parse(saved);
+        if (typeof pos.left === 'number' && typeof pos.top === 'number') {
+          const maxL = Math.max(8, window.innerWidth - 180);
+          const maxT = Math.max(8, window.innerHeight - 64);
+          fab.style.right = 'auto';
+          fab.style.bottom = 'auto';
+          fab.style.left = Math.min(Math.max(8, pos.left), maxL) + 'px';
+          fab.style.top = Math.min(Math.max(8, pos.top), maxT) + 'px';
+        }
+      }
+    } catch (_) {}
+
+    function onStart(clientX, clientY) {
+      const rect = fab.getBoundingClientRect();
+      dragging = true;
+      moved = false;
+      startX = clientX;
+      startY = clientY;
+      origLeft = rect.left;
+      origTop = rect.top;
+      fab.classList.add('dragging');
+    }
+    function onMove(clientX, clientY) {
+      if (!dragging) return;
+      const dx = clientX - startX;
+      const dy = clientY - startY;
+      if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+      if (!moved) return;
+      const rect = fab.getBoundingClientRect();
+      const maxL = Math.max(6, window.innerWidth - rect.width - 6);
+      const maxT = Math.max(6, window.innerHeight - rect.height - 6);
+      const nl = Math.min(Math.max(6, origLeft + dx), maxL);
+      const nt = Math.min(Math.max(6, origTop + dy), maxT);
+      fab.style.right = 'auto';
+      fab.style.bottom = 'auto';
+      fab.style.left = nl + 'px';
+      fab.style.top = nt + 'px';
+    }
+    function onEnd() {
+      if (!dragging) return;
+      dragging = false;
+      fab.classList.remove('dragging');
+      if (moved) {
+        try {
+          const rect = fab.getBoundingClientRect();
+          localStorage.setItem('docuready_wa_pos', JSON.stringify({ left: Math.round(rect.left), top: Math.round(rect.top) }));
+        } catch (_) {}
+      }
+    }
+
+    fab.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      onStart(e.clientX, e.clientY);
+    });
+    window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+    window.addEventListener('mouseup', onEnd);
+
+    fab.addEventListener('touchstart', (e) => {
+      const t = e.touches[0];
+      onStart(t.clientX, t.clientY);
+    }, { passive: true });
+    window.addEventListener('touchmove', (e) => {
+      if (!dragging) return;
+      const t = e.touches[0];
+      onMove(t.clientX, t.clientY);
+      if (moved) e.preventDefault();
+    }, { passive: false });
+    window.addEventListener('touchend', onEnd);
+
+    fab.addEventListener('click', (e) => {
+      if (moved) {
+        e.preventDefault();
+        moved = false;
+      }
+    });
+  })();
+
+  // Init
+  applyLang('bn');
+})();
+</script>
+
+<!-- DRAGGABLE FLOATING WHATSAPP CONTACT BUTTON -->
+<a id="dr-whatsapp-fab" href="https://wa.me/918158874131?text=Hello%20Sovan%2C%20I%20am%20contacting%20from%20DocuReady!" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Contact 81588 74131" title="Drag to move • Click to chat on WhatsApp">
+  <span class="wa-grip" aria-hidden="true"><span><i></i><i></i></span><span><i></i><i></i></span><span><i></i><i></i></span></span>
+  <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.12c-.24.68-1.4 1.3-1.92 1.38-.49.07-1.12.1-1.8-.11-.42-.13-.95-.31-1.63-.6-2.87-1.24-4.74-4.14-4.88-4.33-.14-.19-1.16-1.55-1.16-2.95 0-1.4.73-2.09.99-2.38.26-.28.57-.36.76-.36.19 0 .38 0 .55.01.18.01.42-.07.65.5.24.58.82 2 .89 2.14.07.14.12.31.02.5-.1.19-.14.31-.28.48-.14.17-.3.37-.43.5-.14.14-.29.3-.12.58.17.28.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.29 1.42.28.14.45.12.62-.07.17-.19.71-.83.9-1.12.19-.28.38-.24.64-.14.26.1 1.66.78 1.95.92.28.14.47.21.54.33.07.12.07.68-.17 1.36z"/></svg>
+  <span>WhatsApp: 81588 74131</span>
+</a>
+
+</body>
+</html>
