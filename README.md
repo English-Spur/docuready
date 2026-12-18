@@ -6,9 +6,3 @@
 - **Name & Date Stamp** (Live Bengali/English strip & DOP preview)
 - **Images to PDF Builder** (Pure-JS PDF 1.4, reorder/rotate pages, 100–200 KB target)
 - **Welcome Splash Screen + Embedded Bengali Audio Guide**
-
-## Deploy on GitHub Pages
-1. Create a new public GitHub repository (e.g., `docuready`).
-2. Extract this ZIP and upload all files (`index.html`, `manifest.json`, `sw.js`, and the `assets/` folder) to the repository root.
-3. Go to **Settings → Pages → Build and deployment → Branch: `main` / `/ (root)` → Save**.
-4. Your live HTTPS PWA URL will be ready in ~1 minute.
